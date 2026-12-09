@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FundSpot</title>
+<meta name="claude:search" content="FundSpot is a mobile-style investment planner for India, the US and the UAE. Enter income and expenses, pick a saving rule like 80:20 or 70:20:10, and see the equity and debt mix, which funds, bonds and schemes to use, and what they could grow to. A Schemes tab lists government loans, subsidies, EV incentives, pensions, visas and tourist refunds, filterable by central or state and by citizen, resident or tourist.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 112' aria-hidden='true'%3E%3Cpath d='M50 4C25.7 4 6 23.4 6 47.5c0 9 2.6 16 8 24.5C24 87 40 99 50 108c10-9 26-21 36-36 5.4-8.5 8-15.5 8-24.5C94 23.4 74.3 4 50 4z' fill='%2327399a'/%3E%3Ccircle cx='50' cy='47' r='32' fill='%23fff'/%3E%3Ctext x='50' y='64' text-anchor='middle' font-family='Inter,Arial,sans-serif' font-weight='800' font-size='48' fill='%2327399a'%3E%E2%82%B9%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday money tool, calm and confident
+   IDEA a pocket passbook that splits each paycheque into labelled envelopes
+   PICTURE the live split bar and the growth mass climbing to the horizon
+   COLOUR deep royal blue header, white cards, coral for share-market money, blue for safe money, amber for emergency
+   TYPE Inter Tight 800 for figures + Inter
+   LAYOUT phone frame centred on desktop, full screen on a phone, tabs at the bottom like WhatsApp */
+:root{color-scheme:light dark;--page:light-dark(#dde3f4,#070b1c);--bg:light-dark(#f4f6fc,#0c1226);--card:light-dark(#fff,#141b35);--ink:light-dark(#121833,#e9ecf8);--mute:light-dark(#596181,#a3aac8);--line:light-dark(#dce1ef,#263055);--brand:#27399a;--mint:#cdd8ff;--eq:light-dark(#e2552f,#ff7a55);--debt:light-dark(#3150d0,#7d98ff);--em:light-dark(#b9820a,#f0bf45);--spend:light-dark(#c8cee0,#3a4363);--spend2:light-dark(#98a1bd,#5a6488);--on:light-dark(#fff,#0c1226)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;margin:0;line-height:1.1;letter-spacing:-.02em}
+button,input,select{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--debt);outline-offset:2px}
+.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{height:100%;display:flex;justify-content:center}
+.app{width:100%;max-width:430px;height:100%;display:flex;flex-direction:column;background:var(--bg);position:relative}
+@media(min-width:520px){.wrap{padding:16px;align-items:center}.app{max-height:920px;border-radius:30px;overflow:hidden;box-shadow:0 0 0 8px #0d1330,0 20px 50px #0004}}
+.top{background:var(--brand);color:#fff;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px}
+.brandrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo{display:flex;align-items:center;gap:8px;font:800 24px "Inter Tight",sans-serif;letter-spacing:-.03em}
+.logo b{color:var(--mint)}
+.lmark{width:38px;height:38px;border-radius:11px;background:#fff;display:grid;place-items:center;flex:none;box-shadow:0 2px 6px #0003}
+.pin{width:25px;height:28px}
+.cbtn{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;min-height:46px;border:0;border-radius:12px;background:#ffffff1c;color:#fff;padding:0 14px;font:600 15px Inter,sans-serif;cursor:pointer;text-align:left}
+.cbtn .cs{margin-left:auto;font-size:13px;color:#d9e0ff}
+.cflag{font-size:20px;line-height:1}
+.clist{display:grid;gap:8px}.cgh{font:700 13px Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:14px 2px 2px}
+.copt{display:flex;align-items:center;gap:12px;min-height:52px;width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:0 14px;font:600 15px Inter,sans-serif;cursor:pointer;text-align:left}
+.copt[aria-pressed=true]{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.copt .cs{margin-left:auto;color:var(--mute);font-size:13px;font-weight:500}
+.cseg{display:flex;gap:4px;background:#ffffff1c;border-radius:12px;padding:3px;margin-top:12px}
+.cseg button{flex:1;min-height:40px;border:0;border-radius:9px;background:none;color:#d9e0ff;font-weight:600;font-size:14px;cursor:pointer}
+.cseg button[aria-pressed=true]{background:var(--mint);color:var(--brand)}
+.asof{font-size:13px;color:#cfd7f7}
+main{flex:1;overflow-y:auto;padding:14px 14px 24px;overscroll-behavior:contain}
+.view[hidden]{display:none}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))}
+.tab{min-height:60px;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;color:var(--mute);cursor:pointer}
+.tab i{display:grid;place-items:center;width:56px;height:30px;border-radius:15px;transition:background .2s}
+.tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tab[aria-selected=true]{color:var(--ink)}
+.tab[aria-selected=true] i{background:color-mix(in srgb,var(--debt) 22%,transparent);color:var(--debt)}
+</style>
+<div class="wrap"><div class="app">
+<header class="top">
+ <div class="brandrow">
+  <div class="logo"><span class="lmark"><svg class="pin" viewBox="0 0 100 112" aria-hidden="true"><path d="M50 4C25.7 4 6 23.4 6 47.5c0 9 2.6 16 8 24.5C24 87 40 99 50 108c10-9 26-21 36-36 5.4-8.5 8-15.5 8-24.5C94 23.4 74.3 4 50 4z" fill="#27399a"/><circle cx="50" cy="47" r="32" fill="#fff"/><text x="50" y="64" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="48" fill="#27399a">₹</text></svg></span><span>Fund<b>Spot</b></span></div>
+ </div>
+ <button class="cbtn" id="ctry" aria-haspopup="dialog"><span class="cflag" id="cflag"></span><span id="cname"></span><span class="cs" id="ccur"></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+</header>
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.card h2{font-size:20px;margin-bottom:10px}
+.lbl{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:4px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.money{display:flex;align-items:center;height:48px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 10px;gap:6px}
+.money span{color:var(--mute);font-weight:600;font-size:14px;white-space:nowrap}
+.money input{border:0;background:none;width:100%;height:100%;font-size:18px;font-weight:700;outline:none}
+.money:focus-within{outline:3px solid var(--debt);outline-offset:1px}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;min-height:40px;border:0;border-radius:9px;background:none;color:var(--mute);font-weight:600;font-size:14px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+.mt{margin-top:12px}
+.hero{background:var(--brand);color:#fff;border:0}
+.hero .lbl{color:#c9d3ff}
+.big{font:800 clamp(34px,11vw,46px)/1 "Inter Tight",sans-serif;letter-spacing:-.03em;margin:4px 0 6px}
+.hero p{margin:0;color:#dfe5ff;font-size:15px}
+.bar{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:14px 0 10px;background:#ffffff22}
+.bar span{transition:width .35s}
+.legend{display:grid;gap:4px;font-size:14px}
+.legend div{display:grid;grid-template-columns:12px minmax(0,1fr) auto auto;gap:8px;align-items:center}
+.legend i{width:12px;height:12px;border-radius:3px}
+.legend em{font-style:normal;color:#c9d3ff}
+.warn{margin-top:10px;background:color-mix(in srgb,var(--eq) 22%,#0000);border:1px solid color-mix(in srgb,var(--eq) 50%,#0000);border-radius:12px;padding:8px 10px;font-size:14px;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--debt);border-color:var(--debt);color:var(--on)}
+.sl{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px;margin-top:6px}
+input[type=range]{width:100%;height:32px;accent-color:var(--debt)}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
+.check input{width:22px;height:22px;accent-color:var(--debt)}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.mixbar{display:flex;height:26px;border-radius:8px;overflow:hidden;font-size:13px;font-weight:700;color:var(--on)}
+.mixbar span{display:flex;align-items:center;padding:0 8px;white-space:nowrap;overflow:hidden;transition:width .35s}
+.mixrow{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:start;margin-top:10px;font-size:14px}
+.mixrow i{width:12px;height:12px;border-radius:3px;margin-top:4px}
+.total{font:800 clamp(30px,9vw,40px)/1 "Inter Tight",sans-serif;letter-spacing:-.03em;margin:8px 0 4px;color:var(--debt)}
+.fig{position:relative;height:200px;margin-top:8px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:600 12px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.fig .vl{fill:var(--ink);font-size:13px;font-weight:700}
+</style>
+<main id="main">
+<section class="view" id="vplan">
+ <div class="card">
+  <h2>This month</h2>
+  <div class="two">
+   <label><span class="lbl">Monthly income</span><span class="money"><span class="cur">₹</span><input id="inc" inputmode="numeric" type="number" min="0" step="500"></span></label>
+   <label><span class="lbl">Monthly expenses</span><span class="money"><span class="cur">₹</span><input id="exp" inputmode="numeric" type="number" min="0" step="500"></span></label>
+  </div>
+  <span class="lbl mt">When are you investing?</span>
+  <div class="seg" id="mode" role="group" aria-label="Plan mode"><button data-v="start" aria-pressed="true">Start of month plan</button><button data-v="end" aria-pressed="false">Money left at month end</button></div>
+  <label id="leftBox" hidden><span class="lbl mt">Money left over this month</span><span class="money"><span class="cur">₹</span><input id="left" inputmode="numeric" type="number" min="0" step="100"></span></label>
+ </div>
+ <div class="card hero">
+  <span class="lbl">You can invest</span>
+  <div class="big num" id="heroAmt"></div>
+  <p id="heroSub"></p>
+  <div class="bar" id="split"></div>
+  <div class="legend" id="legend"></div>
+  <div id="warn"></div>
+ </div>
+ <div class="card">
+  <h2>Saving rule</h2>
+  <div class="chips" id="rules"></div>
+  <div id="customBox" hidden>
+   <span class="lbl mt">Number of parts</span>
+   <div class="seg" id="cn" role="group" aria-label="Number of parts"><button data-v="2">2 parts</button><button data-v="3">3 parts</button><button data-v="4">4 parts</button></div>
+   <div id="sliders"></div>
+  </div>
+  <p class="note" id="ruleNote"></p>
+ </div>
+ <div class="card">
+  <h2>About you</h2>
+  <label><span class="lbl">Age: <b id="ageV" class="num"></b></span><input type="range" id="age" min="18" max="75" step="1"></label>
+  <span class="lbl mt">Gender</span>
+  <div class="seg" id="gen" role="group" aria-label="Gender"><button data-v="f">Female</button><button data-v="m">Male</button><button data-v="x">Other</button></div>
+  <span class="lbl mt">How much risk is OK?</span>
+  <div class="seg" id="risk" role="group" aria-label="Risk"><button data-v="safe">Safe</button><button data-v="bal">Balanced</button><button data-v="gro">Growth</button></div>
+  <label class="check" id="dauBox"><input type="checkbox" id="dau"> I have a daughter under 10</label>
+  <p class="note" id="lifeNote"></p>
+ </div>
+ <div class="card">
+  <h2>Equity and debt mix</h2>
+  <div class="mixbar" id="mixbar"></div>
+  <div id="mixrows"></div>
+  <p class="note" id="mixNote"></p>
+ </div>
+ <div class="card">
+  <h2>What it can grow to</h2>
+  <div class="chips" id="hz"></div>
+  <div class="total num" id="tot"></div>
+  <div class="note" id="totSub" style="margin:0"></div>
+  <div class="fig"><svg id="fig" role="img" aria-label="Growth of your investments over time"></svg></div>
+  <p class="note">Share-market returns are long-run averages, not promises. Fixed-rate schemes use today's rates; government can change rates for new deposits every quarter. Illustration only, not financial advice.</p>
+ </div>
+</section>
+<style>
+.ttl{font-size:26px;margin:2px 0 4px}
+.sub{color:var(--mute);margin:0 0 12px;font-size:15px}
+.grp h2{font-size:18px;margin-bottom:2px}
+.grp>.note{margin:0 0 4px}
+.inst{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.inst h3{font-size:16px;line-height:1.25}
+.inst .r{text-align:right}
+.amt{font:800 18px "Inter Tight",sans-serif}
+.meta{font-size:13px;color:var(--mute)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;margin:4px 4px 0 0}
+.t-eq{background:color-mix(in srgb,var(--eq) 16%,transparent);color:var(--eq)}
+.t-gov{background:color-mix(in srgb,var(--debt) 16%,transparent);color:var(--debt)}
+.t-bank{background:color-mix(in srgb,var(--em) 18%,transparent);color:var(--em)}
+.t-corp{background:color-mix(in srgb,var(--mute) 18%,transparent);color:var(--mute)}
+.best{background:var(--brand);color:var(--mint)}
+.pick{background:color-mix(in srgb,var(--debt) 12%,var(--card));border-color:color-mix(in srgb,var(--debt) 40%,transparent)}
+.pick p{margin:0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 4px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600;border-top:0}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tfoot td{font-weight:800}
+.off{opacity:.55}
+.why{font-size:13px;color:var(--eq);font-weight:600}
+.dots{letter-spacing:2px;color:var(--eq)}
+</style>
+<section class="view" id="vinvest" hidden></section>
+<section class="view" id="vexplore" hidden></section>
+<style>
+.srch{display:flex;align-items:center;gap:8px;height:50px;border:1px solid var(--line);border-radius:25px;background:var(--card);padding:0 16px;margin-bottom:12px}
+.srch input{flex:1;border:0;background:none;font-size:16px;outline:none;height:100%}
+.srch:focus-within{outline:3px solid var(--debt);outline-offset:1px}
+.hs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px;scrollbar-width:none}
+.hs .chip{flex:none}
+.hs[hidden],#sbox[hidden],.frow[hidden]{display:none}
+.sub2 .chip{min-height:36px;font-size:13px}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:4px 0 8px}
+.sel{height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 10px;font-size:15px;font-weight:600;width:100%}
+.cnt{font-size:14px;color:var(--mute);margin:6px 0 8px}
+.sc{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;cursor:pointer}
+.sc:hover{border-color:var(--debt)}
+.sc h3{font-size:16px;line-height:1.3;margin:6px 0 4px}
+.sc .gv{font-weight:700;color:var(--debt);font-size:15px}
+.lv{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;margin-right:4px}
+.lv-c{background:var(--brand);color:var(--mint)}
+.lv-s{background:color-mix(in srgb,var(--em) 22%,transparent);color:var(--em)}
+.stt{font-size:12px;color:var(--mute);font-weight:600}
+.stt.warn2{color:var(--eq)}
+.sheet{position:absolute;inset:0;background:var(--bg);z-index:5;display:flex;flex-direction:column}
+.sheet[hidden]{display:none}
+.shead{display:flex;align-items:center;gap:8px;background:var(--brand);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 10px}
+.back{width:44px;height:44px;border-radius:22px;border:0;background:#ffffff1f;color:#fff;cursor:pointer;display:grid;place-items:center;flex:none}
+.shead b{font-size:15px;line-height:1.25}
+.sbody{flex:1;overflow-y:auto;padding:16px 14px 28px}
+.sbody h1{font-size:24px;margin:8px 0 6px}
+.gbig{background:var(--brand);color:#fff;border-radius:16px;padding:14px;font:700 18px/1.35 "Inter Tight",sans-serif;margin:10px 0 12px}
+.sbody h2{font-size:17px;margin:0 0 6px}
+.sbody ul,.sbody ol{margin:0;padding-left:20px}
+.sbody li{margin:5px 0}
+.golink{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:14px;background:var(--debt);color:var(--on);font-weight:700;text-decoration:none;margin-top:4px}
+</style>
+<section class="view" id="vschemes" hidden>
+ <h1 class="ttl">Government schemes</h1>
+ <p class="sub" id="ssubt"></p>
+  <div id="sbox">
+  <label class="srch"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="sq" type="search" placeholder="Search: loan, EV, pension, women, visa" aria-label="Search schemes"></label>
+  <div class="hs" id="scat"></div>
+  <div class="hs sub2" id="ssub"></div>
+  <div class="hs sub2" id="sfuel"></div>
+  <span class="lbl">I am a</span>
+  <div class="hs sub2" id="swho" role="group" aria-label="Who are you"></div>
+  <div class="frow">
+   <div class="seg" id="slv" role="group" aria-label="Level"></div>
+   <select class="sel" id="sst" aria-label="State"></select>
+  </div>
+  <label class="check" style="min-height:40px"><input type="checkbox" id="sfit"><span>Only show schemes open at my age (<b id="sagev" class="num"></b>)</span></label>
+  <p class="cnt" id="scnt"></p>
+  <div id="slist"></div>
+  <p class="note">Rules, amounts and dates change often. Checked December 2026 from official and news sources; confirm at the office or portal before you apply. You can also search every scheme on myscheme.gov.in.</p>
+ </div>
+</section>
+</main>
+<div class="sheet" id="cpick" hidden role="dialog" aria-modal="true" aria-labelledby="cpn"><div class="shead"><button class="back" id="cback" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><b id="cpn">Choose country</b></div><div class="sbody"><label class="srch" style="margin-bottom:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="cq" type="search" placeholder="Search country or currency" aria-label="Search country"></label><div class="chips" id="cgrp"></div><div id="clist"></div></div></div>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shn"><div class="shead"><button class="back" id="sback" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><b id="shn"></b></div><div class="sbody" id="sbody"></div></div>
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button class="tab" role="tab" data-t="plan" aria-selected="true"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l7 5"/></svg></i>Plan</button>
+ <button class="tab" role="tab" data-t="invest" aria-selected="false"><i><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></i>Invest</button>
+ <button class="tab" role="tab" data-t="explore" aria-selected="false"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></i>Explore</button>
+ <button class="tab" role="tab" data-t="schemes" aria-selected="false"><i><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg></i>Schemes</button>
+</nav>
+</div></div>
+<script>
+{
+const G=(id)=>document.getElementById(id);
+const esc=(t)=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const W3=(a,b,c)=>[a,b,c];
+// Instrument data. r = expected yearly %, about:true = market-linked or varies by provider
+const D={
+IN:{cur:'INR',loc:'en-IN',sym:'₹',def:[100000,60000],retire:60,target:1000000,infl:6,
+ em:{n:'Liquid mutual fund',r:6.5},
+ tax:'India: PPF and SSY interest is tax-free. ELSS, PPF, NSC and SSY count for Section 80C and NPS gets an extra deduction, but only in the old tax regime. Equity gains above ₹1.25 lakh a year are taxed at 12.5%.',
+ list:[
+ {id:'nifty',n:'Nifty 50 index fund (SIP)',k:'eq',t:'eq',tl:'Share market',where:'Any mutual-fund app or fund house website, as a monthly SIP',r:11,about:1,lock:'None',risk:3,w:W3(3,3,3),note:'Owns India\'s 50 biggest companies. Low fees.'},
+ {id:'flexi',n:'Flexi-cap mutual fund (SIP)',k:'eq',t:'eq',tl:'Share market',where:'Mutual-fund app, monthly SIP',r:12,about:1,lock:'None',risk:3,w:W3(1,2,3),note:'Fund manager picks large, mid and small companies.'},
+ {id:'elss',n:'ELSS tax-saver fund',k:'eq',t:'eq',tl:'Share market',where:'Mutual-fund app, monthly SIP',r:12,about:1,lock:'3 years per instalment',risk:3,w:W3(1,1,2),note:'80C deduction in the old tax regime only.'},
+ {id:'nps',n:'NPS Tier I (equity part)',k:'eq',t:'eq',tl:'Share market · pension',where:'eNPS website or your bank',r:10,about:1,lock:'Till age 60',risk:2,w:W3(2,2,1),note:'Up to 75% in equity. Built for retirement.',el:s=>s.age>70?'Joining age is 18 to 70':null},
+ {id:'stk',n:'Direct stocks (demat account)',k:'eq',t:'eq',tl:'Share market',where:'Broker app with a demat account',r:12,about:1,lock:'None',risk:3,w:W3(0,0,1),note:'Highest risk. Only with money you won\'t need for 7+ years.'},
+ {id:'ppf',n:'Public Provident Fund (PPF)',k:'debt',t:'gov',tl:'Government scheme',where:'Post office or bank',r:7.1,lock:'15 years (part withdrawal from year 7)',risk:1,w:W3(3,3,3),note:'Tax-free. ₹500 to ₹1.5 lakh a year.'},
+ {id:'ssy',n:'Sukanya Samriddhi Yojana',k:'debt',t:'gov',tl:'Government scheme',where:'Post office or bank',r:8.2,lock:'21 years from opening',risk:1,w:W3(3,3,3),note:'Tax-free. For a daughter\'s education and marriage.',el:s=>s.dau?null:'Only for a daughter under 10'},
+ {id:'scss',n:'Senior Citizens Savings Scheme',k:'debt',t:'gov',tl:'Government scheme',where:'Post office or bank',r:8.2,lock:'5 years',risk:1,w:W3(3,3,2),note:'Lump sum: save monthly, deposit once. Pays interest every quarter.',el:s=>s.age<60?'Opens at age 60':null},
+ {id:'nsc',n:'National Savings Certificate',k:'debt',t:'gov',tl:'Government scheme',where:'Post office',r:7.7,lock:'5 years',risk:1,w:W3(2,2,1),note:'Fixed rate locked at purchase. 80C (old regime).'},
+ {id:'td',n:'Post office 5-year Time Deposit',k:'debt',t:'gov',tl:'Government scheme',where:'Post office',r:7.5,lock:'5 years',risk:1,w:W3(1,1,1),note:'Like an FD with a government guarantee.'},
+ {id:'kvp',n:'Kisan Vikas Patra',k:'debt',t:'gov',tl:'Government scheme',where:'Post office',r:7.5,lock:'Doubles in 115 months',risk:1,w:W3(1,1,0),note:'Lump sum certificate that doubles your money.'},
+ {id:'mis',n:'Post office Monthly Income Scheme',k:'debt',t:'gov',tl:'Government scheme',where:'Post office',r:7.4,lock:'5 years',risk:1,w:W3(1,0,0),note:'Lump sum that pays you every month.'},
+ {id:'rd',n:'Post office Recurring Deposit',k:'debt',t:'gov',tl:'Government scheme',where:'Post office',r:6.7,lock:'5 years',risk:1,w:W3(2,1,1),note:'Fixed monthly deposit, from ₹100.'},
+ {id:'gsec',n:'Government bonds (RBI Retail Direct)',k:'debt',t:'gov',tl:'Government bond',where:'rbiretaildirect.org.in, free gilt account',r:7,about:1,lock:'You choose: 1 to 40 years',risk:1,w:W3(1,1,1),note:'Lend to the Government of India directly.'},
+ {id:'fd',n:'Bank fixed deposit',k:'debt',t:'bank',tl:'Bank deposit',where:'Your bank app',r:6.5,about:1,lock:'7 days to 10 years',risk:1,w:W3(1,0,0),note:'Rate depends on bank and term. Insured to ₹5 lakh.'},
+ {id:'corp',n:'Corporate bonds',k:'debt',t:'corp',tl:'Company bond, not govt-backed',where:'SEBI-registered online bond platform',r:9,about:1,lock:'1 to 5 years usually',risk:2,w:W3(0,0,1),note:'Higher interest, but the company can default.'}
+ ]},
+US:{cur:'USD',loc:'en-US',sym:'$',def:[6000,3800],retire:65,target:100000,infl:3,
+ em:{n:'High-yield savings account',r:4},
+ tax:'US: 401(k) and traditional IRA cut taxes now; Roth IRA money grows tax-free. Treasuries and I bonds skip state and local income tax.',
+ list:[
+ {id:'k401',n:'401(k) with employer match',k:'eq',t:'eq',tl:'Share market · retirement',where:'Through your employer\'s payroll',r:10,about:1,lock:'Till 59½ (10% penalty before)',risk:3,w:W3(3,3,3),note:'Up to $25,500 in 2027. Always take the full match first, it is free money.'},
+ {id:'roth',n:'Roth IRA (index funds)',k:'eq',t:'eq',tl:'Share market · retirement',where:'Any brokerage',r:10,about:1,lock:'Gains till 59½',risk:3,w:W3(3,3,3),note:'$7,500 a year in 2027 ($8,600 if 50+).',el:s=>s.inc*12>173000?'Income above the 2027 single-filer limit ($173,000)':null},
+ {id:'sp',n:'S&P 500 index fund',k:'eq',t:'eq',tl:'Share market',where:'Brokerage account',r:10,about:1,lock:'None',risk:3,w:W3(2,2,3),note:'500 large US companies. Very low fees.'},
+ {id:'tm',n:'Total stock market ETF',k:'eq',t:'eq',tl:'Share market',where:'Brokerage account',r:10,about:1,lock:'None',risk:3,w:W3(1,1,1),note:'Whole US market in one fund.'},
+ {id:'stk',n:'Individual stocks',k:'eq',t:'eq',tl:'Share market',where:'Brokerage account',r:10,about:1,lock:'None',risk:3,w:W3(0,0,1),note:'Highest risk, keep it a small slice.'},
+ {id:'ibond',n:'Series I savings bonds',k:'debt',t:'gov',tl:'Government bond',where:'TreasuryDirect.gov',r:5.51,lock:'1 year minimum; lose 3 months\' interest before 5 years',risk:1,w:W3(3,3,2),note:'Inflation-linked; 5.51% for the first 6 months on bonds bought Nov 2026 to Apr 2027. $10,000 a person a year.'},
+ {id:'tbill',n:'Treasury bills',k:'debt',t:'gov',tl:'Government bond',where:'TreasuryDirect or brokerage',r:4.2,about:1,lock:'4 to 52 weeks',risk:1,w:W3(2,2,1),note:'Short-term loans to the US government.'},
+ {id:'t10',n:'10-year Treasury note',k:'debt',t:'gov',tl:'Government bond',where:'TreasuryDirect or brokerage',r:5,about:1,lock:'10 years (sellable anytime)',risk:1,w:W3(1,1,1),note:'Yield was near 5% in late Oct 2026.'},
+ {id:'hysa',n:'High-yield savings account',k:'debt',t:'bank',tl:'Bank deposit',where:'Online bank',r:4,about:1,lock:'None',risk:1,w:W3(1,1,0),note:'FDIC-insured to $250,000. Rate can change anytime.'},
+ {id:'cd',n:'Certificate of deposit (CD)',k:'debt',t:'bank',tl:'Bank deposit',where:'Bank or credit union',r:4,about:1,lock:'3 months to 5 years',risk:1,w:W3(1,0,0),note:'Fixed rate for the term.'},
+ {id:'corp',n:'Investment-grade bond ETF',k:'debt',t:'corp',tl:'Company bonds, not govt-backed',where:'Brokerage account',r:5.5,about:1,lock:'None',risk:2,w:W3(0,1,1),note:'Many company bonds in one fund; price moves with rates.'}
+ ]},
+AE:{cur:'AED',loc:'en-AE',sym:'AED',def:[20000,12000],retire:60,target:250000,infl:2.5,
+ em:{n:'Bank savings account',r:3,},
+ tax:'UAE: no personal income tax currently applies to investment profit. Expats have no state pension, so your own retirement saving matters more.',
+ list:[
+ {id:'glob',n:'Global index ETF (S&P 500 or MSCI World)',k:'eq',t:'eq',tl:'Share market',where:'SCA or DFSA licensed broker app',r:9.5,about:1,lock:'None',risk:3,w:W3(3,3,3),note:'Spreads money across hundreds of global companies.'},
+ {id:'uae',n:'UAE stocks on DFM / ADX',k:'eq',t:'eq',tl:'Share market',where:'Local broker with an investor number',r:8,about:1,lock:'None',risk:3,w:W3(1,2,2),note:'Banks, property and energy dominate.'},
+ {id:'shar',n:'Shariah-compliant equity fund',k:'eq',t:'eq',tl:'Share market',where:'Bank or broker',r:9,about:1,lock:'None',risk:3,w:W3(1,1,1),note:'Screens out interest-based businesses.'},
+ {id:'rsk',n:'Retail T-Sukuk (Ministry of Finance)',k:'debt',t:'gov',tl:'Government sukuk',where:'Participating banks during an issue; trades on Nasdaq Dubai',r:5.06,lock:'5 years (sellable on Nasdaq Dubai)',risk:1,w:W3(3,3,3),note:'Sept 2026 issue: 5.06% a year, from AED 1,000. Save monthly, buy at each issue.'},
+ {id:'frac',n:'Fractional T-Sukuk and T-Bonds',k:'debt',t:'gov',tl:'Government bond',where:'Your bank\'s app',r:5,about:1,lock:'2029 to 2031 maturities',risk:1,w:W3(2,2,1),note:'From AED 4,000. Oct 2026 auction yields were 4.95% to 5.05%.'},
+ {id:'ust',n:'US Treasuries via broker',k:'debt',t:'gov',tl:'Foreign government bond',where:'International broker',r:4.5,about:1,lock:'Weeks to 30 years',risk:1,w:W3(1,1,1),note:'Dirham is pegged to the dollar, so little currency risk.'},
+ {id:'sfund',n:'Sukuk fund',k:'debt',t:'corp',tl:'Company and govt sukuk',where:'Bank or broker',r:5,about:1,lock:'None',risk:2,w:W3(0,1,1),note:'Mix of sukuk; price can move.'},
+ {id:'fd',n:'Bank fixed deposit',k:'debt',t:'bank',tl:'Bank deposit',where:'Your bank',r:4,about:1,lock:'1 month to 5 years',risk:1,w:W3(1,0,0),note:'Rate varies by bank and amount.'}
+ ]}
+};
+const RULES={'80:20':[['Spend','sp',80],['Invest','inv',20]],'70:30':[['Spend','sp',70],['Invest','inv',30]],'50:30:20':[['Needs','sp',50],['Wants','sp2',30],['Invest','inv',20]],'70:20:10':[['Spend','sp',70],['Invest','inv',20],['Emergency fund','em',10]],'60:20:10:10':[['Needs','sp',60],['Invest','inv',20],['Emergency fund','em',10],['Fun','sp2',10]]};
+const TPL={2:[['Spend','sp'],['Invest','inv']],3:[['Spend','sp'],['Invest','inv'],['Emergency fund','em']],4:[['Needs','sp'],['Invest','inv'],['Emergency fund','em'],['Fun','sp2']]};
+const COL={sp:'var(--spend)',sp2:'var(--spend2)',inv:'var(--debt)',em:'var(--em)'};
+const KEY='fundspot-v1';
+const def=()=>({c:'IN',inc:100000,exp:60000,mode:'start',left:null,rule:'80:20',cn:3,cv:[60,25,15,0],age:28,g:'f',dau:false,risk:'bal',hz:10,tab:'plan',filt:'all',scat:'all',ssub:'all',sfuel:'all',slv:'all',sst:'all',sfit:false,swho:'all'});
+let s=def();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+const C=()=>D[s.c];
+const f=(v)=>new Intl.NumberFormat(C().loc,{style:'currency',currency:C().cur,maximumFractionDigits:0}).format(Math.round(v||0));
+
+// ---------- Country metadata and extra countries ----------
+Object.assign(D.IN,{name:'India',grp:'home'});Object.assign(D.US,{name:'USA',grp:'high'});Object.assign(D.AE,{name:'UAE',grp:'gulf'});
+const notCit=(who)=>s=>(s.swho==='res'||s.swho==='tour')?who+' only (you picked non-citizen in Schemes)':null;
+const G_ETF=(r,w)=>({id:'glob',n:'Global index ETF (S&P 500 or MSCI World)',k:'eq',t:'eq',tl:'Share market',where:'Licensed broker app',r,about:1,lock:'None',risk:3,w,note:'Hundreds of global companies in one fund. Low fees.'});
+const UST={id:'ust',n:'US Treasuries via broker',k:'debt',t:'gov',tl:'Foreign government bond',where:'International broker',r:4.5,about:1,lock:'Weeks to 30 years',risk:1,w:[1,1,1],note:'Gulf currencies are pegged to the dollar, so little currency risk.'};
+const SUKF={id:'sukf',n:'Sukuk fund',k:'debt',t:'corp',tl:'Government and company sukuk',where:'Bank or broker',r:5,about:1,lock:'None',risk:2,w:[0,1,1],note:'Shariah-compliant bond fund; price can move.'};
+Object.assign(D,{
+SA:{name:'Saudi Arabia',grp:'gulf',cur:'SAR',loc:'en-SA',sym:'SAR',def:[15000,9000],retire:60,target:500000,infl:2,
+ em:{n:'Murabaha money market fund',r:4.5},tax:'Saudi Arabia: no personal income tax on investment returns. Citizens can use the government Sah sukuk; residents use funds, deposits and the stock market.',
+ list:[{id:'tasi',n:'Saudi index fund or ETF (Tadawul)',k:'eq',t:'eq',tl:'Share market',where:'Saudi broker app (Al Rajhi Capital, SNB Capital and others)',r:8,about:1,lock:'None',risk:3,w:[2,2,2],note:'Saudi\'s largest listed companies.'},G_ETF(9.5,[3,3,3]),
+  {id:'shar',n:'Shariah-compliant equity fund',k:'eq',t:'eq',tl:'Share market',where:'Bank or broker',r:9,about:1,lock:'None',risk:3,w:[1,1,1],note:'Screens out interest-based businesses.'},
+  {id:'sah',n:'Sah savings sukuk (government)',k:'debt',t:'gov',tl:'Government sukuk',where:'SNB Capital, Al Rajhi Capital, Alinma, Aljazira, SAB Invest apps',r:4.8,lock:'1 year, issued monthly',risk:1,w:[3,3,3],note:'September 2026 issue paid 4.80%. SAR 1,000 to SAR 200,000. No fees.',el:notCit('Saudi citizens')},
+  {id:'mmf',n:'Murabaha money market fund',k:'debt',t:'bank',tl:'Low-risk fund',where:'Bank or broker',r:4.5,about:1,lock:'None',risk:1,w:[2,2,1],note:'Easy to withdraw; returns follow short-term rates.'},
+  {id:'td',n:'Bank time deposit (murabaha)',k:'debt',t:'bank',tl:'Bank deposit',where:'Your bank',r:4.3,about:1,lock:'1 to 12 months',risk:1,w:[1,1,0],note:'Rate varies by bank and amount.'},SUKF]},
+OM:{name:'Oman',grp:'gulf',cur:'OMR',loc:'en-OM',sym:'OMR',def:[1500,900],retire:60,target:50000,infl:1.5,
+ em:{n:'Bank savings account',r:2},tax:'Oman: no personal income tax on investment returns for most people today.',
+ list:[{id:'msx',n:'Muscat Stock Exchange shares or funds',k:'eq',t:'eq',tl:'Share market',where:'Local broker',r:7,about:1,lock:'None',risk:3,w:[1,2,2],note:'Banks and energy dominate.'},G_ETF(9.5,[3,3,3]),
+  {id:'omsuk',n:'Oman government sukuk',k:'debt',t:'gov',tl:'Government sukuk',where:'Banks and Muscat Stock Exchange during an issue',r:4.85,lock:'7 years (Oct 2026 issue)',risk:1,w:[3,3,3],note:'October 2026 issue: 4.85% fixed, maturing 2033. Save monthly, buy at each issue.'},
+  {id:'rd',n:'Bank recurring deposit',k:'debt',t:'bank',tl:'Bank deposit',where:'Your bank (Bank Nizwa and others)',r:3,about:1,lock:'1 to 10 years',risk:1,w:[2,1,1],note:'Bank Nizwa pays 2.09% for 1 year up to 3.70% for 10 years.'},UST,SUKF]},
+QA:{name:'Qatar',grp:'gulf',cur:'QAR',loc:'en-QA',sym:'QAR',def:[18000,11000],retire:60,target:500000,infl:2,
+ em:{n:'Bank savings account',r:2.5},tax:'Qatar: no personal income tax on investment returns and no VAT.',
+ list:[{id:'qse',n:'Qatar Stock Exchange shares or funds',k:'eq',t:'eq',tl:'Share market',where:'Local broker',r:7,about:1,lock:'None',risk:3,w:[1,2,2],note:'Banks and energy dominate.'},G_ETF(9.5,[3,3,3]),
+  {id:'fd',n:'Bank fixed deposit',k:'debt',t:'bank',tl:'Bank deposit',where:'Your bank',r:4,about:1,lock:'1 month to 5 years',risk:1,w:[3,2,1],note:'Rate varies by bank and amount.'},UST,SUKF]},
+KW:{name:'Kuwait',grp:'gulf',cur:'KWD',loc:'en-KW',sym:'KWD',def:[1500,900],retire:60,target:40000,infl:2.5,
+ em:{n:'Bank savings account',r:2},tax:'Kuwait: no personal income tax and no VAT.',
+ list:[{id:'bk',n:'Boursa Kuwait shares or funds',k:'eq',t:'eq',tl:'Share market',where:'Local broker',r:7,about:1,lock:'None',risk:3,w:[1,2,2],note:'Banks dominate the market.'},G_ETF(9.5,[3,3,3]),
+  {id:'fd',n:'Bank fixed deposit',k:'debt',t:'bank',tl:'Bank deposit',where:'Your bank',r:4,about:1,lock:'1 month to 5 years',risk:1,w:[3,2,1],note:'Rate varies by bank and amount.'},UST,SUKF]},
+BH:{name:'Bahrain',grp:'gulf',cur:'BHD',loc:'en-BH',sym:'BHD',def:[1500,900],retire:60,target:40000,infl:1.5,
+ em:{n:'Bank savings account',r:2.5},tax:'Bahrain: no personal income tax on investment returns. VAT is 10%.',
+ list:[{id:'bhb',n:'Bahrain Bourse shares or funds',k:'eq',t:'eq',tl:'Share market',where:'Local broker',r:7,about:1,lock:'None',risk:3,w:[1,2,2],note:'Small market; banks dominate.'},G_ETF(9.5,[3,3,3]),
+  {id:'bhgov',n:'Bahrain government bonds or sukuk',k:'debt',t:'gov',tl:'Government bond',where:'Bank or broker',r:6.5,about:1,lock:'3 to 10 years',risk:2,w:[1,1,1],note:'Higher yield (about 7% on 2029 bonds) because Bahrain has a low credit rating.'},
+  {id:'fd',n:'Bank fixed deposit',k:'debt',t:'bank',tl:'Bank deposit',where:'Your bank',r:4.5,about:1,lock:'1 month to 5 years',risk:1,w:[3,2,1],note:'Rate varies by bank and amount.'},UST]},
+CA:{name:'Canada',grp:'high',cur:'CAD',loc:'en-CA',sym:'C$',def:[6000,4000],retire:65,target:100000,infl:2.5,
+ em:{n:'High-interest savings account',r:3},tax:'Canada: TFSA growth is tax-free ($7,500 new room in 2027). RRSP contributions cut tax now (2027 limit $35,390 or 18% of income).',
+ list:[{id:'tfsa',n:'All-in-one equity ETF in a TFSA',k:'eq',t:'eq',tl:'Share market · tax-free',where:'Any brokerage (Wealthsimple, Questrade, bank)',r:8.5,about:1,lock:'None',risk:3,w:[3,3,3],note:'Global stocks in one ETF. 2027 TFSA room: $7,500.'},
+  {id:'rrsp',n:'Index ETFs in an RRSP',k:'eq',t:'eq',tl:'Share market · retirement',where:'Brokerage or employer plan',r:8.5,about:1,lock:'Taxed when withdrawn',risk:3,w:[2,2,2],note:'Tax deduction now; take employer matching first.'},
+  {id:'sp',n:'S&P 500 ETF',k:'eq',t:'eq',tl:'Share market',where:'Brokerage',r:10,about:1,lock:'None',risk:3,w:[0,1,2],note:'500 big US companies; currency risk.'},
+  {id:'gic',n:'5-year GIC',k:'debt',t:'bank',tl:'Bank deposit',where:'Bank or credit union',r:4.2,lock:'5 years',risk:1,w:[3,3,2],note:'Best 5-year rates near 4.2% in Nov 2026. CDIC-insured to $100,000.'},
+  {id:'gic1',n:'1-year GIC',k:'debt',t:'bank',tl:'Bank deposit',where:'Bank or credit union',r:3.6,about:1,lock:'1 year',risk:1,w:[2,1,0],note:'Shorter lock-in.'},
+  {id:'cgb',n:'Government of Canada bond ETF',k:'debt',t:'gov',tl:'Government bond',where:'Brokerage',r:3.5,about:1,lock:'None',risk:1,w:[1,1,1],note:'Price moves with interest rates.'}]},
+UK:{name:'UK',grp:'high',cur:'GBP',loc:'en-GB',sym:'£',def:[3000,2000],retire:67,target:100000,infl:2.5,
+ em:{n:'Easy-access savings account',r:4.5},tax:'UK: £20,000 a year can go into ISAs tax-free. From April 2027, under-65s can put only £12,000 of that in cash ISAs, and savings tax rises to 22% for basic-rate payers outside ISAs.',
+ list:[{id:'ssisa',n:'Stocks & Shares ISA (global index fund)',k:'eq',t:'eq',tl:'Share market · tax-free',where:'Any ISA platform',r:8.5,about:1,lock:'None',risk:3,w:[3,3,3],note:'Up to £20,000 a year, all growth tax-free.'},
+  {id:'pen',n:'Workplace pension or SIPP',k:'eq',t:'eq',tl:'Share market · retirement',where:'Employer scheme or SIPP provider',r:8.5,about:1,lock:'Till 57',risk:3,w:[3,2,2],note:'Tax relief on contributions; employer adds at least 3% under auto-enrolment.'},
+  {id:'lisa',n:'Lifetime ISA',k:'eq',t:'eq',tl:'Share market · 25% bonus',where:'LISA provider',r:8.5,about:1,lock:'First home or age 60',risk:2,w:[1,1,1],note:'Age 18 to 39. Government adds 25% on up to £4,000 a year.',el:s=>s.age<18||s.age>39?'Opens only at age 18 to 39':null},
+  {id:'fix',n:'Fixed-rate savings bond',k:'debt',t:'bank',tl:'Bank deposit',where:'Bank or savings platform',r:5.4,lock:'1 to 5 years',risk:1,w:[3,3,2],note:'Best 5-year fix about 5.4% in late 2026. FSCS-protected.'},
+  {id:'nsi',n:'NS&I Guaranteed Growth Bond (1 year)',k:'debt',t:'gov',tl:'Government-backed',where:'nsandi.com',r:5.21,lock:'1 year',risk:1,w:[2,2,1],note:'5.21% from 26 Nov 2026. 100% Treasury-backed.'},
+  {id:'pb',n:'Premium Bonds',k:'debt',t:'gov',tl:'Government-backed',where:'nsandi.com',r:4.35,lock:'None',risk:1,w:[1,1,0],note:'Prize fund rate 4.35% (from Sept 2026). Tax-free prizes, not guaranteed interest. £25 to £50,000.'}]},
+DE:{name:'Germany',grp:'high',cur:'EUR',loc:'en-IE',sym:'€',def:[3200,2200],retire:67,target:100000,infl:2.2,
+ em:{n:'Tagesgeld (instant-access savings)',r:2.5},tax:'Germany: investment gains pay about 26.4% Abgeltungsteuer above the €1,000 yearly allowance (€2,000 couples). From 2027, the state-subsidised Altersvorsorgedepot replaces Riester.',
+ list:[{id:'etf',n:'ETF-Sparplan (MSCI World / FTSE All-World)',k:'eq',t:'eq',tl:'Share market',where:'Neobroker or bank (Trade Republic, Scalable, ING and others)',r:7.5,about:1,lock:'None',risk:3,w:[3,3,3],note:'Monthly savings plan from €1; many brokers charge no fee.'},
+  {id:'avd',n:'Altersvorsorgedepot (from 2027)',k:'eq',t:'eq',tl:'Share market · state bonus',where:'Certified banks and brokers',r:7.5,about:1,lock:'Till 65',risk:2,w:[2,2,2],note:'Replaces Riester from Jan 2027: state top-ups on your ETF savings; costs capped. Check final terms.'},
+  {id:'fest',n:'Festgeld (fixed deposit)',k:'debt',t:'bank',tl:'Bank deposit',where:'Bank or deposit platform',r:2.8,about:1,lock:'1 to 5 years',risk:1,w:[2,2,1],note:'EU deposit protection to €100,000.'},
+  {id:'bund',n:'Bundesanleihen (German government bonds)',k:'debt',t:'gov',tl:'Government bond',where:'Broker or Finanzagentur',r:2.7,about:1,lock:'Up to 30 years (sellable)',risk:1,w:[2,2,1],note:'Among the safest bonds in the world.'},
+  {id:'tg',n:'Tagesgeld',k:'debt',t:'bank',tl:'Bank deposit',where:'Online bank',r:2.5,about:1,lock:'None',risk:1,w:[1,1,0],note:'Rate can change any time.'}]},
+AU:{name:'Australia',grp:'high',cur:'AUD',loc:'en-AU',sym:'A$',def:[7000,4800],retire:67,target:150000,infl:3,
+ em:{n:'High-interest savings account',r:4.5},tax:'Australia: employer super is 12% of pay. Before-tax super contributions are taxed at 15% up to the $32,500 cap (2026-27).',
+ list:[{id:'ss',n:'Salary sacrifice into super',k:'eq',t:'eq',tl:'Share market · retirement',where:'Your super fund via payroll',r:8,about:1,lock:'Till preservation age (60)',risk:3,w:[3,3,2],note:'Taxed at 15% instead of your income tax rate; concessional cap $32,500 including employer 12%.'},
+  {id:'etf',n:'Diversified index ETF (ASX + global)',k:'eq',t:'eq',tl:'Share market',where:'Broker app',r:8.5,about:1,lock:'None',risk:3,w:[2,2,3],note:'Low-cost ETFs; franking credits on Aussie shares.'},
+  {id:'td',n:'Term deposit',k:'debt',t:'bank',tl:'Bank deposit',where:'Bank',r:4.3,about:1,lock:'3 months to 5 years',risk:1,w:[3,2,1],note:'Government guarantee to $250,000 per bank.'},
+  {id:'agb',n:'Australian government bonds (ETF or exchange-traded)',k:'debt',t:'gov',tl:'Government bond',where:'Broker',r:4.3,about:1,lock:'None',risk:1,w:[1,1,1],note:'Price moves with rates.'},
+  {id:'hisa',n:'High-interest savings account',k:'debt',t:'bank',tl:'Bank deposit',where:'Bank',r:4.5,about:1,lock:'None',risk:1,w:[1,1,0],note:'Bonus rates often need monthly deposits.'}]},
+SG:{name:'Singapore',grp:'high',cur:'SGD',loc:'en-SG',sym:'S$',def:[6000,3800],retire:65,target:150000,infl:2,
+ em:{n:'Singapore Savings Bonds',r:2.39},tax:'Singapore: no capital gains tax. CPF Special and Retirement Accounts earn at least 4% until end of 2027.',
+ list:[{id:'etf',n:'Global or STI index ETF',k:'eq',t:'eq',tl:'Share market',where:'Broker or robo-advisor',r:7.5,about:1,lock:'None',risk:3,w:[3,3,3],note:'Low-cost; many brokers offer monthly plans.'},
+  {id:'srs',n:'SRS account (invested)',k:'eq',t:'eq',tl:'Share market · tax relief',where:'DBS, OCBC or UOB',r:7.5,about:1,lock:'Till statutory retirement age',risk:2,w:[1,1,1],note:'Contributions cut your income tax.'},
+  {id:'cpfsa',n:'CPF top-up (Special / Retirement Account)',k:'debt',t:'gov',tl:'Government scheme',where:'CPF website',r:4,lock:'Till 55+, paid from 65',risk:1,w:[3,3,2],note:'4% floor until 31 Dec 2027; tax relief on cash top-ups.',el:notCit('Citizens and PRs')},
+  {id:'ssb',n:'Singapore Savings Bonds',k:'debt',t:'gov',tl:'Government bond',where:'Bank ATM or app',r:2.39,lock:'None (redeem any month)',risk:1,w:[2,2,1],note:'Dec 2026 issue averages 2.39% over 10 years.'},
+  {id:'tbill',n:'6-month T-bill',k:'debt',t:'gov',tl:'Government bond',where:'Bank or CPF/SRS',r:1.92,about:1,lock:'6 months',risk:1,w:[1,1,0],note:'Auction yield about 1.9% in late 2026.'},
+  {id:'fd',n:'Fixed deposit',k:'debt',t:'bank',tl:'Bank deposit',where:'Bank',r:2.1,about:1,lock:'3 to 12 months',risk:1,w:[1,0,0],note:'Insured to S$100,000.'}]},
+IE:{name:'Ireland',grp:'high',cur:'EUR',loc:'en-IE',sym:'€',def:[3500,2400],retire:66,target:100000,infl:2.2,
+ em:{n:'Instant-access deposit',r:2},tax:'Ireland: funds and ETFs pay exit tax of 35% from 1 Jan 2027 (was 38%) plus deemed disposal every 8 years. Pension contributions get income tax relief.',
+ list:[{id:'prsa',n:'PRSA or workplace pension (equity fund)',k:'eq',t:'eq',tl:'Share market · tax relief',where:'Employer or PRSA provider',r:7.5,about:1,lock:'Till 60',risk:3,w:[3,3,3],note:'Tax relief at your marginal rate; the most tax-efficient way to invest.'},
+  {id:'etf',n:'Global index ETF',k:'eq',t:'eq',tl:'Share market',where:'Broker',r:7.5,about:1,lock:'None',risk:3,w:[1,2,2],note:'35% exit tax and 8-year deemed disposal apply.'},
+  {id:'cert',n:'State Savings 5-year Certificate',k:'debt',t:'gov',tl:'Government-backed',where:'An Post or statesavings.ie',r:2.29,lock:'5 years',risk:1,w:[3,3,2],note:'2.29% AER, tax-free (from 30 Aug 2026).'},
+  {id:'bond3',n:'State Savings 3-year Bond',k:'debt',t:'gov',tl:'Government-backed',where:'An Post or statesavings.ie',r:1.96,lock:'3 years',risk:1,w:[1,1,0],note:'1.96% AER, tax-free.'},
+  {id:'dep',n:'Fixed-term bank deposit',k:'debt',t:'bank',tl:'Bank deposit',where:'Bank',r:2.5,about:1,lock:'1 to 5 years',risk:1,w:[1,1,1],note:'DIRT tax of 33% on interest.'}]},
+NZ:{name:'New Zealand',grp:'high',cur:'NZD',loc:'en-NZ',sym:'NZ$',def:[5500,3800],retire:65,target:150000,infl:2.5,
+ em:{n:'Online savings account',r:3.5},tax:'New Zealand: KiwiSaver default contributions are 3.5% each from you and your employer (4% from April 2028). Government adds 25c per $1, up to $260.72 a year.',
+ list:[{id:'ks',n:'KiwiSaver growth fund',k:'eq',t:'eq',tl:'Share market · retirement',where:'Your KiwiSaver provider',r:8,about:1,lock:'Till 65 (or first home)',risk:3,w:[3,3,3],note:'Employer 3.5% plus government 25c per $1.'},
+  {id:'etf',n:'Global index fund',k:'eq',t:'eq',tl:'Share market',where:'Investment app',r:8.5,about:1,lock:'None',risk:3,w:[1,2,2],note:'Low-cost PIE funds cap tax at 28%.'},
+  {id:'td',n:'Term deposit',k:'debt',t:'bank',tl:'Bank deposit',where:'Bank',r:4,about:1,lock:'3 months to 5 years',risk:1,w:[3,2,1],note:'Deposit protection up to $100,000 per bank.'},
+  {id:'nzgb',n:'NZ government bond fund',k:'debt',t:'gov',tl:'Government bond',where:'Investment app or broker',r:4.5,about:1,lock:'None',risk:1,w:[1,1,1],note:'Price moves with rates.'}]}
+});
+const GROUPS=[['all','All'],['home','India'],['gulf','Gulf'],['high','Higher-paying']];
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&D[v.c])s=Object.assign(def(),v);}catch(e){}
+if(['coach','goals','storm'].includes(s.tab))s.tab='schemes';
+
+const short=(v)=>{const p=C().sym+(/^[A-Z]{3}$/.test(C().sym)?' ':'');if(s.c==='IN'){if(v>=1e7)return p+(v/1e7).toFixed(2)+' Cr';if(v>=1e5)return p+(v/1e5).toFixed(1)+' L';}if(v>=1e6)return p+(v/1e6).toFixed(2)+'M';if(v>=1e3)return p+(v/1e3).toFixed(0)+'k';return p+Math.round(v);};
+const fv=(m,r,n)=>{const i=Math.pow(1+r/100,1/12)-1;return i?m*((Math.pow(1+i,n)-1)/i)*(1+i):m*n;};
+const buckets=()=>{if(s.rule!=='custom')return RULES[s.rule].map(([n,k,p])=>({n,k,p}));const t=TPL[s.cn];let used=0;return t.map(([n,k],i)=>{let p=i<t.length-1?s.cv[i]:Math.max(0,100-used);used+=p;return{n,k,p};});};
+const RI={safe:0,bal:1,gro:2};
+function calc(){
+ const c=C(),B=buckets();
+ const ip=B.filter(b=>b.k==='inv').reduce((a,b)=>a+b.p,0),ep=B.filter(b=>b.k==='em').reduce((a,b)=>a+b.p,0),spP=100-ip-ep;
+ let inv,em,warn='';const spend=s.inc*spP/100;
+ const leftover=s.left==null?Math.max(0,s.inc-s.exp):Math.max(0,s.left);
+ if(s.mode==='start'){inv=s.inc*ip/100;em=s.inc*ep/100;if(s.exp>spend)warn=`Your expenses (${f(s.exp)}) are above the ${spP}% spending share (${f(spend)}). Trim costs or pick a rule with a bigger spend part.`;}
+ else{const t=(ip+ep)||1;inv=leftover*ip/t;em=leftover*ep/t;}
+ const base={safe:100,bal:110,gro:120}[s.risk];
+ let eqP=Math.min(90,Math.max(10,base-s.age)),cap='';
+ if(s.hz<=3&&eqP>20){eqP=20;cap=' Capped at 20% because money needed within 3 years should not ride the market.';}
+ else if(s.hz<=5&&eqP>40){eqP=40;cap=' Capped at 40% for a 5-year goal.';}
+ const eq=inv*eqP/100,debt=inv-eq,ri=RI[s.risk],n=s.hz*12;
+ const pick=(k,amt)=>{const el=c.list.filter(x=>x.k===k&&!(x.el&&x.el(s))&&x.w[ri]>0).sort((a,b)=>b.w[ri]-a.w[ri]||b.r-a.r).slice(0,3);const W=el.reduce((a,x)=>a+x.w[ri],0)||1;return el.map(x=>({x,m:amt*x.w[ri]/W}));};
+ const ps=[...pick('eq',eq),...pick('debt',debt)];
+ ps.forEach(p=>{const lo=p.x.k==='eq'?p.x.r-4:p.x.r,hi=p.x.k==='eq'?p.x.r+2:p.x.r;p.v=fv(p.m,p.x.r,n);p.lo=fv(p.m,lo,n);p.hi=fv(p.m,hi,n);});
+ const emV=fv(em,c.em.r,n);
+ const sum=(k)=>ps.reduce((a,p)=>a+p[k],0)+emV;
+ return{c,B,ip,ep,spP,inv,em,warn,eqP,eq,debt,ps,emV,total:sum('v'),lo:sum('lo'),hi:sum('hi'),invested:(inv+em)*n,base,cap,leftover};
+}
+let P=calc();
+const setSeg=(id,v)=>G(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(v)||b.dataset.c===v)));
+function syncInputs(){
+ document.querySelectorAll('.cur').forEach(e=>e.textContent=C().sym);
+ G('inc').value=s.inc;G('exp').value=s.exp;G('left').value=s.left==null?Math.max(0,s.inc-s.exp):s.left;
+ G('age').value=s.age;G('dau').checked=s.dau;G('dauBox').hidden=s.c!=='IN';
+ setCtry();setSeg('mode',s.mode);setSeg('gen',s.g);setSeg('risk',s.risk);setSeg('cn',s.cn);
+ G('leftBox').hidden=s.mode!=='end';
+}
+function renderSliders(){
+ const t=TPL[s.cn];G('sliders').innerHTML=t.slice(0,-1).map(([n],i)=>`<label class="sl"><span>${n}</span><input type="range" min="0" max="100" step="5" data-i="${i}" value="${s.cv[i]}" aria-label="${n} percent"><b class="num" id="cvv${i}">${s.cv[i]}%</b></label>`).join('')+`<div class="sl"><span>${t[t.length-1][0]}</span><span class="note" style="margin:0">gets the rest</span><b class="num" id="cvlast"></b></div>`;
+}
+function renderPlan(){
+ P=calc();const p=P;
+ G('heroAmt').textContent=f(p.inv)+' /mo';
+ G('heroSub').textContent=s.mode==='start'?`${p.ip}% of your ${f(s.inc)} income${p.em?`, plus ${f(p.em)} into your emergency fund`:''}.`:`From the ${f(p.leftover)} left this month${p.em?`, with ${f(p.em)} kept for emergencies`:''}.`;
+ G('split').innerHTML=p.B.map(b=>`<span style="width:${b.p}%;background:${b.k==='inv'?'var(--mint)':COL[b.k]}"></span>`).join('');
+ G('legend').innerHTML=p.B.map(b=>`<div><i style="background:${b.k==='inv'?'var(--mint)':COL[b.k]}"></i><span>${b.n}</span><em class="num">${b.p}%</em><b class="num">${f(s.inc*b.p/100)}</b></div>`).join('');
+ G('warn').innerHTML=p.warn&&s.mode==='start'?`<div class="warn">${esc(p.warn)}</div>`:'';
+ G('rules').innerHTML=[...Object.keys(RULES),'custom'].map(r=>`<button class="chip" data-r="${r}" aria-pressed="${s.rule===r}">${r==='custom'?'Custom':r}</button>`).join('');
+ G('customBox').hidden=s.rule!=='custom';
+ if(s.rule==='custom'){const last=p.B[p.B.length-1];const e=G('cvlast');if(e)e.textContent=last.p+'%';p.B.slice(0,-1).forEach((b,i)=>{const e2=G('cvv'+i);if(e2)e2.textContent=b.p+'%';});}
+ G('ruleNote').textContent=s.mode==='end'?'Month-end mode: your leftover is split between investing and emergency savings in the same ratio as this rule.':'The invest part becomes your monthly SIP and deposits. Spend parts are what you can use for living.';
+ G('ageV').textContent=s.age;
+ const R=C().retire,to={f:90,m:85,x:88}[s.g];
+ G('lifeNote').textContent=(s.age<R?`${R-s.age} working years to build savings before ${R}. `:'Past the usual retirement age, so FundSpot leans to income-paying, safer options. ')+`Planning assumption: money should last to about age ${to}`+(s.g==='f'?', since women live longer on average.':'.');
+ const dp=100-p.eqP;
+ G('mixbar').innerHTML=`<span style="width:${p.eqP}%;background:var(--eq)">${p.eqP>=25?'Equity '+p.eqP+'%':p.eqP>=10?p.eqP+'%':''}</span><span style="width:${dp}%;background:var(--debt)">${dp>=25?'Debt '+dp+'%':dp>=10?dp+'%':''}</span>`;
+ G('mixrows').innerHTML=`<div class="mixrow"><i style="background:var(--eq)"></i><span><b>Equity:</b> goes into the share market through index funds, mutual funds or stocks. Grows more, moves up and down.</span><b class="num">${f(p.eq)}</b></div><div class="mixrow"><i style="background:var(--debt)"></i><span><b>Debt:</b> goes into government schemes, government bonds and deposits. Steady, fixed or near-fixed returns.</span><b class="num">${f(p.debt)}</b></div>`;
+ G('mixNote').textContent=`Rule: ${p.base} minus your age (${s.age}) = ${Math.min(90,Math.max(10,p.base-s.age))}% in equity for a ${{safe:'safe',bal:'balanced',gro:'growth'}[s.risk]} investor, kept between 10% and 90%.${p.cap}`;
+ G('hz').innerHTML=[3,5,10,15,20,25].map(y=>`<button class="chip" data-h="${y}" aria-pressed="${s.hz===y}">${y} yrs</button>`).join('');
+ G('tot').textContent=f(p.total);
+ G('totSub').innerHTML=`in ${s.hz} years. You put in <b class="num">${f(p.invested)}</b>, growth <b class="num">${f(p.total-p.invested)}</b>. If markets do worse or better: <span class="num">${f(p.lo)}</span> to <span class="num">${f(p.hi)}</span>.`;
+ draw();
+}
+const svg=G('fig');
+function draw(){
+ const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const p=P,hz=s.hz;
+ const V=y=>p.ps.reduce((a,q)=>a+fv(q.m,q.x.r,y*12),0)+fv(p.em,C().em.r,y*12),I=y=>(p.inv+p.em)*12*y;
+ const L=8,Rp=W<380?64:78,T=18,B=24,mx=Math.max(1,V(hz))*1.06;
+ const x=y=>L+(W-L-Rp)*y/hz,y=v=>H-B-(H-T-B)*v/mx;
+ const N=Math.max(hz*4,12),pts=[...Array(N+1)].map((_,i)=>hz*i/N);
+ const area=`M${x(0)},${y(0)} `+pts.map(t=>`L${x(t).toFixed(1)},${y(V(t)).toFixed(1)}`).join(' ')+` L${x(hz)},${H-B} L${x(0)},${H-B}Z`;
+ const line=pts.map((t,i)=>`${i?'L':'M'}${x(t).toFixed(1)},${y(I(t)).toFixed(1)}`).join(' ');
+ const vy=y(V(hz)),iy=Math.max(y(I(hz)),vy+30);
+ const ticks=[0,Math.round(hz/2),hz];
+ svg.innerHTML=`<defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--debt)" stop-opacity=".55"/><stop offset="1" stop-color="var(--debt)" stop-opacity=".08"/></linearGradient></defs><line x1="${L}" x2="${W-Rp}" y1="${H-B}" y2="${H-B}" stroke="var(--line)"/><path d="${area}" fill="url(#gg)"/><path d="${pts.map((t,i)=>`${i?'L':'M'}${x(t).toFixed(1)},${y(V(t)).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--debt)" stroke-width="3"/><path d="${line}" fill="none" stroke="var(--mute)" stroke-width="2" stroke-dasharray="5 4"/><circle cx="${x(hz)}" cy="${vy}" r="5" fill="var(--debt)"/>`+
+ `<text class="vl" x="${x(hz)+8}" y="${vy+4}">${esc(short(V(hz)))}</text><text x="${x(hz)+8}" y="${Math.min(iy,H-B-4)+4}">${esc(short(I(hz)))} in</text>`+
+ ticks.map(t=>`<text x="${x(t)}" y="${H-6}" text-anchor="${t===0?'start':t===hz?'end':'middle'}">${t===0?'Now':t+' yrs'}</text>`).join('');
+}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+function row(q,best){const x=q.x;return`<div class="inst"><div><h3>${x.n}</h3><span class="tag t-${x.t}">${x.tl}</span>${best?'<span class="tag best">Best for you</span>':''}<div class="meta">${x.where}</div><div class="meta">${x.about?'About ':''}${x.r}% a year · Lock-in: ${x.lock}</div></div><div class="r"><div class="amt num">${f(q.m)}</div><div class="meta">a month</div><div class="meta num">${short(q.v)} in ${s.hz} yrs</div></div></div>`;}
+function renderInvest(){
+ const p=P=calc(),eq=p.ps.filter(q=>q.x.k==='eq'),db=p.ps.filter(q=>q.x.k==='debt');
+ if(p.inv<=0){G('vinvest').innerHTML=`<h1 class="ttl">Nothing to invest yet</h1><p class="sub">Your income does not leave money after expenses. Go to Plan and lower expenses or pick a rule with an invest part.</p>`;return;}
+ const t1=eq[0],t2=db[0],share=t1&&t2?Math.round((t1.m+t2.m)/p.inv*100):100;
+ G('vinvest').innerHTML=`<h1 class="ttl">Where your ${f(p.inv)} goes</h1><p class="sub">${s.age} years old, ${{safe:'safe',bal:'balanced',gro:'growth'}[s.risk]} risk, ${s.hz}-year view.</p>`+
+ `<div class="card pick"><h2>FundSpot pick</h2><p>${t1&&t2?`Start with <b>${t1.x.n}</b> for growth and <b>${t2.x.n}</b> for safety. Together they take ${share}% of your monthly investment and could reach about <b class="num">${f(t1.v+t2.v)}</b> in ${s.hz} years.`:'Your plan uses one side only. Adjust risk or horizon to add the other.'}</p></div>`+
+ `<div class="card grp"><h2>Share market (equity) · ${f(p.eq)}</h2><p class="note">Bought through a mutual-fund or broker app. Value goes up and down with markets; returns shown are long-run averages.</p>${eq.map((q,i)=>row(q,i===0)).join('')||'<p class="note">No equity at this horizon.</p>'}</div>`+
+ `<div class="card grp"><h2>Safe side (debt) · ${f(p.debt)}</h2><p class="note">Government schemes and bonds are backed by the government. Bank deposits are insured up to a limit. Company bonds are not government-backed.</p>${db.map((q,i)=>row(q,i===0)).join('')}</div>`+
+ (p.em?`<div class="card grp"><h2>Emergency fund · ${f(p.em)}</h2><div class="inst"><div><h3>${C().em.n}</h3><span class="tag t-bank">Keep it easy to withdraw</span><div class="meta">About ${C().em.r}% a year · Aim for 6 months of expenses: ${f(s.exp*6)}</div></div><div class="r"><div class="amt num">${f(p.em)}</div><div class="meta">a month</div></div></div></div>`:'')+
+ `<div class="card"><h2>Overall in ${s.hz} years</h2><div style="overflow-x:auto"><table><thead><tr><th>Option</th><th class="n">Monthly</th><th class="n">Value</th></tr></thead><tbody>${p.ps.map(q=>`<tr><td>${q.x.n}</td><td class="n">${f(q.m)}</td><td class="n">${f(q.v)}</td></tr>`).join('')}${p.em?`<tr><td>Emergency fund</td><td class="n">${f(p.em)}</td><td class="n">${f(p.emV)}</td></tr>`:''}</tbody><tfoot><tr><td>Total</td><td class="n">${f(p.inv+p.em)}</td><td class="n">${f(p.total)}</td></tr></tfoot></table></div><p class="note">${C().tax}</p></div>`;
+}
+function renderExplore(){
+ const c=C(),fl=s.filt,ls=c.list.filter(x=>fl==='all'||x.k===fl||(fl==='gov'&&x.t==='gov'));
+ G('vexplore').innerHTML=`<h1 class="ttl">Every option in ${['US','UK','UAE'].includes(C().name)?'the '+C().name:C().name}</h1><p class="sub">${c.list.length} ways to invest. Faded ones don't fit you right now.</p><div class="chips" style="margin-bottom:12px">${[['all','All'],['eq','Share market'],['debt','Safe side'],['gov','Government-backed']].map(([v,l])=>`<button class="chip" data-f="${v}" aria-pressed="${fl===v}">${l}</button>`).join('')}</div><div class="card">${ls.map(x=>{const why=x.el&&x.el(s);return`<div class="inst ${why?'off':''}"><div><h3>${x.n}</h3><span class="tag t-${x.t}">${x.tl}</span><div class="meta">${x.note}</div><div class="meta">Where: ${x.where}</div><div class="meta">Lock-in: ${x.lock}</div>${why?`<div class="why">${why}</div>`:''}</div><div class="r"><div class="amt num">${x.about?'~':''}${x.r}%</div><div class="meta">${x.about?'expected':'fixed'}</div><div class="dots" aria-label="Risk ${x.risk} of 3">${'●'.repeat(x.risk)}<span style="opacity:.25">${'●'.repeat(3-x.risk)}</span></div></div></div>`;}).join('')}</div><p class="note">${c.tax} India post office rates are for Oct to Dec 2026. "~" means market-linked or varies by provider.</p>`;
+}
+// lv: 'C' central or state name. c: category. sub: subcategory. w: 1 women get extra, 2 women only. a: [minAge,maxAge]. st: status
+const BIZDOCS=['Aadhaar card','PAN card','Passport photo','Address proof','Bank passbook or 6-month statement','Project report (cost, machinery, expected sales)','Caste or category certificate, if claiming a higher subsidy','Udyam registration (can be done free at udyamregistration.gov.in)'];
+const SCH=[
+{id:'pmegp',n:'PMEGP: Prime Minister\'s Employment Generation Programme',lv:'C',c:'biz',sub:'subsidy',w:1,a:[18,99],st:'Open',
+ g:'15% to 35% of project cost as subsidy on a bank loan',
+ ben:['Subsidy on project cost: General category 15% (urban) or 25% (rural). Special category (SC, ST, OBC, women, minorities, ex-servicemen, differently abled) 25% (urban) or 35% (rural).','Project cost up to ₹50 lakh for manufacturing and ₹20 lakh for service or business.','You put in 10% (general) or 5% (special). The bank lends the rest.','The subsidy sits in a locked deposit for 3 years, then reduces your loan.'],
+ el:['Age 18 or above.','For new units only (a separate window upgrades existing PMEGP or Mudra units).','8th pass needed for projects above ₹10 lakh (manufacturing) or ₹5 lakh (service).'],
+ how:['Register on the PMEGP e-portal and fill the online form with your project report.','Pick the agency: KVIC, KVIB or District Industries Centre (DIC).','A district task force interviews you and forwards the file to the bank.','Finish the short entrepreneurship training (EDP).','Bank sanctions the loan and the subsidy is released to the bank.'],
+ docs:BIZDOCS,where:'KVIC PMEGP e-portal, District Industries Centre, or KVIC/KVIB office',link:'https://www.kviconline.gov.in/pmegpeportal/'},
+{id:'mudra',n:'Pradhan Mantri Mudra Yojana (PMMY)',lv:'C',c:'biz',sub:'loan',w:1,a:[18,99],st:'Open',
+ g:'Collateral-free business loans up to ₹20 lakh',
+ ben:['Shishu: up to ₹50,000.','Kishor: ₹50,000 to ₹5 lakh.','Tarun: ₹5 lakh to ₹10 lakh.','Tarun Plus: ₹10 lakh to ₹20 lakh, only if you repaid an earlier Tarun loan.','No collateral. Can fund shops, small factories, services, and vehicles used for business (taxi, auto, goods carrier).'],
+ el:['Any Indian citizen with a non-farm income-generating business plan.','Not a defaulter with any bank.'],
+ how:['Prepare a simple business plan and quotations.','Apply at any bank, RRB, small finance bank, NBFC or microfinance lender, or online on JanSamarth / Udyami Mitra.','Bank checks the plan and sanctions the loan.'],
+ docs:['Aadhaar and PAN','Address proof of home and business','Photos','Quotations for machinery or stock','Bank statement','Caste certificate, if any'],where:'Any bank branch, or jansamarth.in',link:'https://www.jansamarth.in/'},
+{id:'standup',n:'Stand-Up India',lv:'C',c:'biz',sub:'loan',w:1,a:[18,99],st:'Open till Mar 2031',
+ g:'Bank loans of ₹10 lakh to ₹1 crore for women and SC/ST',
+ ben:['Composite loan (term loan plus working capital) above ₹10 lakh and up to ₹1 crore, up to 85% of project cost.','For greenfield (first-time) businesses in manufacturing, services, trading or agriculture-allied activities.','Credit guarantee cover lets banks lend with less collateral.','Hand-holding support through the Stand-Up Mitra portal.'],
+ el:['Woman, or SC or ST entrepreneur, age 18+.','In a company or firm, at least 51% stake must be held by a woman or SC/ST person.','Must be a new enterprise and not a bank defaulter.'],
+ how:['Register on standupmitra.in and choose loan or hand-holding.','Or go straight to any scheduled commercial bank branch, or through the Lead District Manager.','Submit project report; bank appraises and sanctions.'],
+ docs:BIZDOCS,where:'standupmitra.in, jansamarth.in, or any bank branch',link:'https://www.standupmitra.in/'},
+{id:'scstw',n:'New term-loan scheme for first-time women, SC and ST entrepreneurs',lv:'C',c:'biz',sub:'loan',w:1,a:[18,99],st:'Announced, not yet launched',
+ g:'Term loans up to ₹2 crore (announced in Budget 2025)',
+ ben:['Announced for 5 lakh first-time women, SC and ST entrepreneurs.','Term loans up to ₹2 crore over five years, with online training in business and management skills.'],
+ el:['First-time entrepreneur: woman, SC or ST.','Final rules are not notified yet.'],
+ how:['Watch jansamarth.in and your bank for the launch notice.','Meanwhile, Stand-Up India covers similar borrowers up to ₹1 crore.'],
+ docs:BIZDOCS,where:'Expected on jansamarth.in and bank branches',link:'https://www.jansamarth.in/'},
+{id:'cgtmse',n:'CGTMSE: Credit Guarantee for Micro & Small Enterprises',lv:'C',c:'biz',sub:'loan',w:1,a:[18,99],st:'Open',
+ g:'Get a business loan without collateral or a third-party guarantee',
+ ben:['The government trust guarantees your loan to the bank, so the bank does not ask for property or a guarantor.','Covers new and existing micro and small enterprises in manufacturing, services and retail trade.','Higher guarantee cover for women-owned units.'],
+ el:['Micro or small enterprise with Udyam registration.','Loan from a bank or NBFC that is a CGTMSE member lender.'],
+ how:['Ask your bank to cover the loan under CGTMSE when you apply.','The bank pays a small yearly guarantee fee (often passed to you).'],
+ docs:BIZDOCS,where:'Any member bank branch',link:'https://www.cgtmse.in/'},
+{id:'vishwa',n:'PM Vishwakarma (artisans and craftspeople)',lv:'C',c:'biz',sub:'artisan',w:0,a:[18,99],st:'Open',
+ g:'₹15,000 toolkit + loans up to ₹3 lakh at 5%',
+ ben:['PM Vishwakarma certificate and ID card.','Basic training 5 to 7 days with ₹500 a day stipend.','Toolkit e-voucher up to ₹15,000.','Collateral-free loan: ₹1 lakh (18 months) then ₹2 lakh (30 months) at 5% interest.','₹1 per digital transaction, up to 100 a month.'],
+ el:['Artisan in one of 18 trades: carpenter, boat maker, blacksmith, goldsmith, potter, cobbler, mason, tailor, barber, washerman, garland maker, doll and toy maker and others.','Age 18+. Only one member per family.','Government employees and their families are not eligible.'],
+ how:['Register at a Common Service Centre (CSC) with Aadhaar.','Gram Panchayat or urban body verifies you.','Attend training, get the toolkit voucher, then apply for the loan.'],
+ docs:['Aadhaar','Ration card','Bank account','Mobile linked to Aadhaar'],where:'Nearest Common Service Centre (CSC)',link:'https://pmvishwakarma.gov.in/'},
+{id:'svanidhi',n:'PM SVANidhi (street vendors)',lv:'C',c:'biz',sub:'artisan',w:0,a:[18,99],st:'Open till Mar 2030',
+ g:'Working capital loans of ₹15,000, ₹25,000 and ₹50,000',
+ ben:['Three collateral-free loans: ₹15,000, then ₹25,000, then ₹50,000 as you repay.','7% interest subsidy.','UPI-linked RuPay credit card up to ₹30,000 after repaying the second loan.','Cashback for digital payments.'],
+ el:['Street vendor with a vending certificate or letter from the urban local body.'],
+ how:['Apply on the PM SVANidhi portal or at a CSC with Aadhaar and mobile number.','Urban local body verifies and the bank disburses.'],
+ docs:['Aadhaar','Vending certificate or ID','Bank account'],where:'pmsvanidhi.mohua.gov.in or CSC',link:'https://pmsvanidhi.mohua.gov.in/'},
+{id:'sisfs',n:'Startup India Seed Fund Scheme (SISFS)',lv:'C',c:'start',sub:'grant',w:0,a:[18,99],st:'Open (fund-limited)',
+ g:'Seed grant for prototype, then funding to launch, through incubators',
+ ben:['Grant for proof of concept, prototype and product trials.','Further support as debt or convertible instruments for market entry and scaling.','Money flows through selected incubators, who also mentor you.'],
+ el:['DPIIT-recognised startup, incorporated not more than 2 years before applying.','Should not have received more than ₹10 lakh from other government schemes.','Indian promoters should hold at least 51%.'],
+ how:['Get DPIIT recognition on startupindia.gov.in.','Apply on the seed fund portal and choose up to 3 incubators.','Pitch to the incubator committee.'],
+ docs:['DPIIT recognition certificate','Pitch deck and business plan','Company incorporation papers','Founders\' KYC'],where:'seedfund.startupindia.gov.in',link:'https://seedfund.startupindia.gov.in/'},
+{id:'dpiit',n:'DPIIT Startup Recognition and tax benefits',lv:'C',c:'start',sub:'tax',w:0,a:[18,99],st:'Open',
+ g:'Recognised startups can claim a 3-year income-tax holiday',
+ ben:['Eligible startups can apply for a 100% tax holiday on profits for 3 of their first 10 years (Section 80-IAC).','Self-certification under labour and environment laws.','Faster, cheaper patent and trademark filing.','Easier public procurement.'],
+ el:['Private limited company, LLP or registered partnership, under 10 years old.','Turnover below ₹100 crore in any year.','Working on innovation or improving products, services or processes.'],
+ how:['Register on startupindia.gov.in and apply for recognition online (free).','Apply separately for the tax holiday through the same portal.'],
+ docs:['Incorporation certificate','Short write-up on your innovation','Directors\' details'],where:'startupindia.gov.in',link:'https://www.startupindia.gov.in/'},
+{id:'cgss',n:'Credit Guarantee Scheme for Startups (CGSS)',lv:'C',c:'start',sub:'loan',w:0,a:[18,99],st:'Open',
+ g:'Collateral-free loans for DPIIT-recognised startups',
+ ben:['Guarantee on loans given to startups by banks, NBFCs and venture debt funds, so less or no collateral is needed.'],
+ el:['DPIIT-recognised startup with stable revenue.','Not a defaulter.'],
+ how:['Approach a member lender and ask for CGSS cover.'],
+ docs:['DPIIT certificate','Financial statements','Business plan'],where:'Member banks, NBFCs and venture debt funds',link:'https://www.ncgtc.in/'},
+{id:'fof',n:'Startup India Fund of Funds 2.0',lv:'C',c:'start',sub:'grant',w:0,a:[18,99],st:'Open',
+ g:'₹10,000 crore pool that invests in startups through venture funds',
+ ben:['The government puts money into SEBI-registered venture funds, which then invest in startups.','You do not apply to the government: you pitch to the venture funds it backs.'],
+ el:['Startups that fit the investing fund\'s focus.'],
+ how:['Find SIDBI-backed venture funds on the Startup India portal and pitch to them.'],
+ docs:['Pitch deck','Financials','Cap table'],where:'Startup India portal, via venture funds',link:'https://www.startupindia.gov.in/'},
+{id:'lakhpati',n:'Lakhpati Didi (women self-help groups)',lv:'C',c:'women',sub:'skill',w:2,a:[18,99],st:'Open',
+ g:'Training and credit so SHG women earn ₹1 lakh+ a year',
+ ben:['Skill training in trades like tailoring, dairy, LED making, drone operation and more.','Easier bank loans through your self-help group.','Market linkages to sell your products.'],
+ el:['Woman member of a self-help group under DAY-NRLM.'],
+ how:['Join or form an SHG through your village or block NRLM office.','Ask the block mission office about Lakhpati Didi training batches.'],
+ docs:['Aadhaar','SHG membership','Bank account'],where:'Block or district NRLM office',link:'https://www.myscheme.gov.in/'},
+{id:'ssy',n:'Sukanya Samriddhi Yojana',lv:'C',c:'women',sub:'save',w:1,a:[18,99],st:'Open',
+ g:'8.2% tax-free savings for a daughter (Oct to Dec 2026)',
+ ben:['Interest 8.2% a year, tax-free.','Deposit ₹250 to ₹1.5 lakh a year; counts for 80C in the old tax regime.','Matures 21 years after opening; part withdrawal for education after she turns 18.'],
+ el:['Parent or guardian of a girl under 10 years.','Up to two girls per family (three if twins).'],
+ how:['Open at any post office or authorised bank with the girl\'s birth certificate.'],
+ docs:['Girl\'s birth certificate','Parent\'s Aadhaar and PAN','Address proof','Photos'],where:'Post office or bank',link:'https://www.indiapost.gov.in/'},
+{id:'edrive2',n:'PM E-DRIVE: electric two-wheeler subsidy',lv:'C',c:'veh',sub:'2w',fuel:'ev',w:0,a:[18,99],st:'Open till Mar 2028',
+ g:'Up to ₹5,000 off an electric scooter or bike',
+ ben:['₹2,500 per kWh of battery, up to ₹5,000 per vehicle, or 15% of ex-factory price if lower.','Only for models with ex-factory price up to ₹1.5 lakh and approved under the scheme.','Taken off the price at the dealer; you do not apply separately.','Fund-limited: can end early if money runs out.'],
+ el:['Any buyer. One subsidy per Aadhaar for two-wheelers.','Vehicle must be on the approved list.'],
+ how:['Ask the dealer if the model is PM E-DRIVE approved.','Generate the e-voucher on the PM E-DRIVE app with Aadhaar; sign it at the dealer.','Discount is applied on the invoice.'],
+ docs:['Aadhaar','Mobile number linked to Aadhaar'],where:'Vehicle dealer',link:'https://heavyindustries.gov.in/'},
+{id:'edrive3',n:'PM E-DRIVE: e-rickshaw and e-cart incentive',lv:'C',c:'veh',sub:'3w',fuel:'ev',w:0,a:[18,99],st:'Open till Mar 2028',
+ g:'Purchase incentive on approved e-rickshaws and e-carts',
+ ben:['Incentive reduces the price at the dealer.','Can combine with a Mudra loan to buy the vehicle for business.'],
+ el:['Buyer of an approved e-rickshaw or e-cart.'],
+ how:['Buy from an authorised dealer of an approved model; the dealer applies the incentive.'],
+ docs:['Aadhaar','Mobile linked to Aadhaar'],where:'Vehicle dealer',link:'https://heavyindustries.gov.in/'},
+{id:'evcar',n:'Electric car: what the Centre gives',lv:'C',c:'veh',sub:'4w',fuel:'ev',w:0,a:[18,99],st:'Info',
+ g:'No central purchase subsidy for private electric cars',
+ ben:['PM E-DRIVE covers two-wheelers, three-wheelers, buses, trucks and ambulances, but not private electric cars.','GST on electric cars is lower than on petrol and diesel cars.','Your savings come from state road-tax waivers: pick your state above to see them.'],
+ el:['Anyone buying an electric car.'],how:['Check your state EV policy before buying, and ask the dealer for any manufacturer offers.'],docs:[],where:'State transport department',link:'https://parivahan.gov.in/'},
+{id:'petrol2',n:'Petrol or diesel two-wheeler',lv:'C',c:'veh',sub:'2w',fuel:'ice',w:0,a:[18,99],st:'Info',
+ g:'No government subsidy; loans only',
+ ben:['No central or state purchase subsidy for petrol two-wheelers.','If the bike is for business (delivery, courier), a Mudra loan can finance it without collateral.','Otherwise take a regular two-wheeler loan from a bank.'],
+ el:['Anyone.'],how:['For business use, apply for Mudra (Shishu or Kishor) with a simple plan.'],docs:['Aadhaar','PAN','Income proof','Quotation'],where:'Any bank or NBFC',link:'https://www.jansamarth.in/'},
+{id:'petrol4',n:'Petrol or diesel car, taxi or goods vehicle',lv:'C',c:'veh',sub:'4w',fuel:'ice',w:0,a:[18,99],st:'Info',
+ g:'No subsidy for private cars; business vehicles can use Mudra or PMEGP',
+ ben:['Private cars get no subsidy; use a normal car loan.','Taxi, school van or goods carrier for business: Mudra loans up to ₹20 lakh can finance it.','Some state schemes for SC/ST and minorities fund taxis; check with your state SC/ST development corporation.'],
+ el:['Anyone.'],how:['For business vehicles, apply for Mudra at a bank with a plan showing expected trips and earnings.'],docs:['Aadhaar','PAN','Driving licence','Quotation','Income proof'],where:'Any bank',link:'https://www.jansamarth.in/'},
+{id:'nlmpoultry',n:'National Livestock Mission: rural poultry',lv:'C',c:'farm',sub:'poultry',w:0,a:[18,99],st:'Open (2026-27 cycle)',
+ g:'50% capital subsidy, up to ₹25 lakh',
+ ben:['50% subsidy on capital cost for a parent farm, rural hatchery, and brooder-cum-mother unit.','Paid in two halves: after loan release, then after the project is complete and verified.','Balance from a bank loan or your own money.'],
+ el:['Individuals, self-help groups, farmer producer organisations, Section 8 companies.','Must have land (own or leased), training or experience, and a bank loan sanction or own funds.'],
+ how:['Register on the NLM Udyami Mitra portal and choose the poultry component.','Upload project report; State Implementing Agency checks it.','Bank sanctions loan; state recommends; Centre releases subsidy.'],
+ docs:['Aadhaar','PAN','Land papers or lease','Project report','Training certificate','Bank sanction letter','Photos'],where:'nlm.udyamimitra.in, district animal husbandry office',link:'https://nlm.udyamimitra.in/'},
+{id:'nlmgoat',n:'National Livestock Mission: goat, sheep and pig farms',lv:'C',c:'farm',sub:'goat',w:0,a:[18,99],st:'Open',
+ g:'50% capital subsidy for breeding farms',
+ ben:['50% capital subsidy for sheep and goat breeding units (minimum 500 females and 25 males for the top tier), and for piggery breeder farms.','Released in two instalments after verification.'],
+ el:['Individuals, SHGs, FPOs, Section 8 companies with land and experience.'],
+ how:['Apply on the NLM Udyami Mitra portal with a project report.'],
+ docs:['Aadhaar','PAN','Land papers','Project report','Bank sanction letter'],where:'nlm.udyamimitra.in',link:'https://nlm.udyamimitra.in/'},
+{id:'pmmsy',n:'PM Matsya Sampada Yojana (fish farming)',lv:'C',c:'farm',sub:'fish',w:1,a:[18,99],st:'Check current window',
+ g:'40% subsidy, 60% for women and SC/ST',
+ ben:['Subsidy on approved unit cost: 40% general, 60% for women, SC and ST.','Covers ponds, biofloc, cages, hatcheries, cold chain vehicles, fish kiosks, ornamental fisheries and more.'],
+ el:['Fish farmers, fishers, SHGs, FPOs, entrepreneurs, age 18+.'],
+ how:['Apply through your State Fisheries Department or the PMMSY portal.','Department approves and subsidy is paid after the unit is built.'],
+ docs:['Aadhaar','Land or water body papers','Project report','Bank details','Caste certificate if SC/ST'],where:'District fisheries office or pmmsy.dof.gov.in',link:'https://pmmsy.dof.gov.in/'},
+{id:'kcc',n:'Kisan Credit Card (crops, dairy, poultry, fish)',lv:'C',c:'farm',sub:'crop',w:0,a:[18,75],st:'Open',
+ g:'Cheap short-term credit for farming and animal rearing',
+ ben:['Revolving credit for crops and for animal husbandry and fisheries working capital.','Interest subvention makes it about 4% a year if you repay on time, on loans up to the subsidised limit.','Collateral-free up to the RBI limit.'],
+ el:['Farmers, tenant farmers, sharecroppers, and people in dairy, poultry or fisheries.'],
+ how:['Apply at any bank branch or through the PM-KISAN portal\'s KCC form.'],
+ docs:['Aadhaar','Land records or lease','Photo'],where:'Any bank branch',link:'https://pmkisan.gov.in/'},
+{id:'scss',n:'Senior Citizens Savings Scheme',lv:'C',c:'elder',sub:'save',w:0,a:[60,120],st:'Open',
+ g:'8.2% interest paid every quarter (Oct to Dec 2026)',
+ ben:['8.2% a year, paid every quarter.','Deposit ₹1,000 to ₹30 lakh, 5-year term, extendable.','80C deduction in the old tax regime.'],
+ el:['Age 60+. Retired at 55 to 60 under VRS, or defence retirees at 50+, can also open.'],
+ how:['Open at any post office or authorised bank with KYC.'],
+ docs:['Aadhaar','PAN','Age proof','Photo'],where:'Post office or bank',link:'https://www.indiapost.gov.in/'},
+{id:'apy',n:'Atal Pension Yojana',lv:'C',c:'elder',sub:'pension',w:0,a:[18,40],st:'Open till 2030-31',
+ g:'Guaranteed pension of ₹1,000 to ₹5,000 a month from age 60',
+ ben:['Pick a pension of ₹1,000, ₹2,000, ₹3,000, ₹4,000 or ₹5,000 a month from 60.','The government guarantees the pension even if returns fall short.','Spouse gets the pension after you; nominee gets the corpus.'],
+ el:['Age 18 to 40 with a savings account.','Not an income-tax payer (rule since Oct 2022).'],
+ how:['Fill the APY form at your bank or in its app. Monthly contribution auto-debits.'],
+ docs:['Aadhaar','Savings account','Mobile number'],where:'Your bank or post office',link:'https://www.pfrda.org.in/'},
+{id:'pmsym',n:'PM Shram Yogi Maan-dhan',lv:'C',c:'elder',sub:'pension',w:0,a:[18,40],st:'Open',
+ g:'₹3,000 a month pension from 60 for unorganised workers',
+ ben:['You pay ₹55 to ₹200 a month depending on joining age; the government adds the same amount.','Assured pension of ₹3,000 a month from age 60.'],
+ el:['Unorganised worker (vendor, driver, domestic worker, labourer and similar), age 18 to 40.','Monthly income ₹15,000 or less; not in EPFO, ESIC or NPS; not an income-tax payer.'],
+ how:['Enrol at a Common Service Centre with Aadhaar and bank details, or on maandhan.in.'],
+ docs:['Aadhaar','Savings or Jan-Dhan account'],where:'CSC or maandhan.in',link:'https://maandhan.in/'},
+{id:'pmkmy',n:'PM Kisan Maan-dhan',lv:'C',c:'elder',sub:'pension',w:0,a:[18,40],st:'Open',
+ g:'₹3,000 a month pension from 60 for small farmers',
+ ben:['You pay ₹55 to ₹200 a month; government matches it.','₹3,000 a month pension from 60.'],
+ el:['Small and marginal farmers (up to 2 hectares), age 18 to 40.'],
+ how:['Enrol at a CSC or on maandhan.in.'],docs:['Aadhaar','Land records','Bank account'],where:'CSC or maandhan.in',link:'https://maandhan.in/'},
+{id:'ignoaps',n:'Indira Gandhi National Old Age Pension',lv:'C',c:'elder',sub:'pension',w:0,a:[60,120],st:'Open',
+ g:'Monthly pension for elderly people below the poverty line',
+ ben:['Centre pays ₹200 a month at age 60 to 79 and ₹500 at 80+.','Most states add their own amount on top, so the total is often ₹1,000 or more.'],
+ el:['Age 60+ and from a Below Poverty Line household.'],
+ how:['Apply at the gram panchayat, municipality or district social welfare office.'],
+ docs:['Aadhaar','Age proof','BPL card','Bank account'],where:'Panchayat or social welfare office',link:'https://nsap.nic.in/'},
+{id:'vayvandana',n:'Ayushman Vay Vandana (health cover 70+)',lv:'C',c:'elder',sub:'health',w:0,a:[70,120],st:'Open',
+ g:'Free hospital treatment up to ₹5 lakh a year for everyone 70+',
+ ben:['Cashless treatment up to ₹5 lakh a year at empanelled government and private hospitals.','No income limit: every citizen aged 70+ qualifies.'],
+ el:['Indian citizen aged 70 or above.'],
+ how:['Do Aadhaar e-KYC on beneficiary.nha.gov.in or the Ayushman app and download the Vay Vandana card.','Show the card and Aadhaar at the hospital.'],
+ docs:['Aadhaar'],where:'beneficiary.nha.gov.in or Ayushman app',link:'https://beneficiary.nha.gov.in/'},
+// ---------- States ----------
+{id:'needs',n:'NEEDS: New Entrepreneur-cum-Enterprise Development Scheme',lv:'Tamil Nadu',c:'biz',sub:'subsidy',w:1,a:[21,55],st:'Open',
+ g:'25% capital subsidy up to ₹75 lakh + 3% interest subvention',
+ ben:['25% capital subsidy on project cost, up to ₹75 lakh.','Extra 10% for SC, ST and differently abled.','3% interest subvention through the repayment period.','Project cost ₹10 lakh to ₹5 crore; free 15-day entrepreneurship training.','Priority for plots in SIDCO estates.'],
+ el:['First-generation entrepreneur living in Tamil Nadu for 3+ years.','Degree, diploma or ITI.','Age: 21 to 45 for general; up to 55 for women, SC, ST, BC, MBC, minorities and others (official pages differ: confirm with DIC).','Should not have used PMEGP, UYEGP or similar schemes.'],
+ how:['Apply on msmeonline.tn.gov.in under NEEDS.','District Industries Centre interviews and recommends to the bank or TIIC.'],
+ docs:BIZDOCS,where:'msmeonline.tn.gov.in or your District Industries Centre',link:'https://www.msmeonline.tn.gov.in/needs/'},
+{id:'uyegp',n:'UYEGP: Unemployed Youth Employment Generation Programme',lv:'Tamil Nadu',c:'biz',sub:'subsidy',w:1,a:[18,55],st:'Open',
+ g:'25% subsidy on projects up to ₹15 lakh',
+ ben:['Project cost raised up to ₹15 lakh.','25% subsidy, reported up to ₹3.75 lakh.','For manufacturing, service and business units.'],
+ el:['Tamil Nadu resident, 8th pass, age 18+.','Upper age: 45 general, raised to 55 for women and special categories (confirm with DIC).','Family income limits apply.'],
+ how:['Apply on msmeonline.tn.gov.in under UYEGP.','DIC interviews and sends to the bank.'],
+ docs:BIZDOCS,where:'msmeonline.tn.gov.in or District Industries Centre',link:'https://www.msmeonline.tn.gov.in/uyegp/'},
+{id:'aabcs',n:'Annal Ambedkar Business Champions Scheme',lv:'Tamil Nadu',c:'biz',sub:'subsidy',w:0,a:[18,55],st:'Open',
+ g:'35% capital subsidy up to ₹1.5 crore for SC/ST entrepreneurs',
+ ben:['35% capital subsidy on eligible project cost, up to ₹1.5 crore.','Interest subvention on the loan.','Can be combined with subsidies from schemes outside the Tamil Nadu government.'],
+ el:['100% owned by SC or ST persons, Tamil Nadu residents.'],
+ how:['Apply online on the Tamil Nadu MSME department website.'],
+ docs:BIZDOCS,where:'msmetamilnadu.tn.gov.in or DIC',link:'https://www.msmetamilnadu.tn.gov.in/aabcs.php'},
+{id:'tanseed',n:'TANSEED (Tamil Nadu startup seed grant)',lv:'Tamil Nadu',c:'start',sub:'grant',w:0,a:[18,99],st:'Open in rounds',
+ g:'Seed grant up to ₹25 lakh for early startups',
+ ben:['Grant funding for prototype-stage startups, recommended by an incubator.'],
+ el:['Startup registered in Tamil Nadu, recommended by a recognised incubator.'],
+ how:['Watch StartupTN for the next TANSEED call and apply with your incubator.'],
+ docs:['Incorporation papers','Pitch deck','Incubator recommendation'],where:'startuptn.in',link:'https://startuptn.in/'},
+{id:'tnev',n:'Tamil Nadu: EV road tax exemption',lv:'Tamil Nadu',c:'veh',sub:'2w',sub2:'4w',fuel:'ev',w:0,a:[18,99],st:'Till 31 Dec 2027',
+ g:'100% road tax exemption on all electric vehicles',
+ ben:['No road tax on electric two-wheelers, cars and other EVs registered in Tamil Nadu, extended through 31 December 2027.'],
+ el:['EV registered in Tamil Nadu.'],how:['Applied automatically at registration through the dealer.'],docs:[],where:'Dealer and RTO',link:'https://parivahan.gov.in/'},
+{id:'udyogini',n:'Udyogini (women self-employment)',lv:'Karnataka',c:'women',sub:'loan',w:2,a:[18,55],st:'Yearly call',
+ g:'Loans up to ₹3 lakh with 30% to 50% subsidy',
+ ben:['Bank loan of ₹1 lakh to ₹3 lakh for 88 small businesses.','Subsidy: 50% for SC/ST women (cap reported ₹1.5 lakh to ₹2 lakh); 30% up to ₹90,000 for others.','No collateral; training for selected women.'],
+ el:['Woman resident of Karnataka, about 18 to 55 years.','Family income up to ₹1.5 lakh (₹2 lakh for SC/ST); no limit for widows and disabled women.'],
+ how:['Apply during the yearly call at Bapuji Seva Kendra, Grama One, Bengaluru One or Karnataka One centres, or the KSWDC site.'],
+ docs:['Aadhaar','Income and caste certificates','Ration card','Photo','Bank passbook','Quotation for the business'],where:'KSWDC, Grama One or Karnataka One centre',link:'https://kswdc.karnataka.gov.in/'},
+{id:'kaev',n:'Karnataka: EV road tax',lv:'Karnataka',c:'veh',sub:'2w',sub2:'4w',fuel:'ev',w:0,a:[18,99],st:'Changed Apr 2026',
+ g:'Electric two-wheelers stay tax-free; cars now pay 5% to 10%',
+ ben:['Electric two-wheelers remain exempt from road tax.','Electric cars lost the full exemption in April 2026 and pay lifetime tax of 5% to 10% by price.'],
+ el:['EV registered in Karnataka.'],how:['Applied at registration.'],docs:[],where:'Dealer and RTO',link:'https://transport.karnataka.gov.in/'},
+{id:'cmegp',n:'CMEGP: Chief Minister Employment Generation Programme',lv:'Maharashtra',c:'biz',sub:'subsidy',w:1,a:[18,50],st:'Open 2026-27',
+ g:'15% to 35% subsidy on projects up to ₹50 lakh',
+ ben:['Manufacturing projects up to ₹50 lakh; service, agro, e-vehicle goods transport and others up to ₹20 lakh.','Subsidy: general 15% (urban) or 25% (rural); special category (SC, ST, women, OBC, minorities, ex-servicemen, disabled) 25% or 35%.','You contribute 10% (general) or 5% (special).'],
+ el:['Maharashtra domicile, age 18 to 45 (up to 50 for special categories).','7th pass for projects of ₹10 to 25 lakh; 10th pass above ₹25 lakh.'],
+ how:['Apply on maha-cmegp.gov.in.','DIC or KVIB checks and sends to the bank; subsidy credited after 3 years.'],
+ docs:BIZDOCS,where:'maha-cmegp.gov.in or District Industries Centre',link:'https://maha-cmegp.gov.in/'},
+{id:'mhev',n:'Maharashtra EV Policy 2025',lv:'Maharashtra',c:'veh',sub:'2w',sub2:'4w',fuel:'ev',w:0,a:[18,99],st:'Till 2030',
+ g:'No road tax or registration fee on EVs, plus toll waivers',
+ ben:['100% road tax and registration fee exemption for EVs.','Toll-free use of Atal Setu, Samruddhi and the Mumbai-Pune Expressway for electric cars.','Electric scooters: purchase subsidy up to about ₹10,000, deducted at the dealer.','Electric cars: sources differ on whether private buyers still get cash subsidy; confirm with the dealer.'],
+ el:['EV registered in Maharashtra.'],how:['Dealer applies the subsidy and exemption at purchase.'],docs:['Aadhaar','Address proof in Maharashtra'],where:'Dealer and RTO',link:'https://transport.maharashtra.gov.in/'},
+{id:'dlev',n:'Delhi EV Policy 2026 (EV Policy 2.0)',lv:'Delhi',c:'veh',sub:'2w',sub2:'4w',fuel:'ev',w:0,a:[18,99],st:'Till Mar 2030',
+ g:'Up to ₹30,000 on e-scooters; no road tax on EVs up to ₹30 lakh',
+ ben:['Electric two-wheelers: up to ₹30,000 in the policy\'s first year (₹10,000 per kWh), stepping down later.','Electric cars: no purchase subsidy, but 100% road tax and registration waiver if ex-showroom price is up to ₹30 lakh.','₹1 lakh scrappage incentive when you scrap an old BS-IV or older petrol or diesel vehicle and buy an EV car under ₹30 lakh.','Hybrids get nothing.'],
+ el:['EV registered in Delhi.'],how:['Claim online on the Delhi EV portal; money goes to your bank account.'],docs:['Aadhaar','Delhi address proof','Bank details','Scrappage certificate for the scrappage incentive'],where:'Delhi EV portal and RTO',link:'https://ev.delhi.gov.in/'},
+{id:'upyuva',n:'CM YUVA: Mukhyamantri Yuva Udyami Vikas Abhiyan',lv:'Uttar Pradesh',c:'biz',sub:'loan',w:0,a:[21,40],st:'Open',
+ g:'Interest-free loan up to ₹5 lakh, no collateral',
+ ben:['Phase 1: loan up to ₹5 lakh with 100% interest subsidy for 4 years.','10% margin money subsidy on project cost.','Phase 2: ₹10 lakh to ₹20 lakh with 50% interest subsidy for 3 years.'],
+ el:['UP resident, about 21 to 40 years, at least 8th pass, with skill training (confirm age at the portal).'],
+ how:['Apply on the UP MSME portal; DIC verifies and sends to the bank.'],
+ docs:BIZDOCS,where:'msme.up.gov.in / msme1connect.up.gov.in',link:'https://msme1connect.up.gov.in/'},
+{id:'bihar',n:'Mukhyamantri Udyami Yojana',lv:'Bihar',c:'biz',sub:'subsidy',w:1,a:[18,50],st:'Yearly window',
+ g:'₹10 lakh: half grant, half interest-free loan',
+ ben:['Up to ₹5 lakh grant (never repaid) plus up to ₹5 lakh loan.','Loan is interest-free, except the Yuva category which pays 1%.','Repay in 84 monthly instalments after one year.'],
+ el:['Bihar resident, age 18 to 50, with 10+2, ITI or diploma.','Separate tracks for women, youth, SC/ST, EBC and minorities.'],
+ how:['Apply online on udyami.bihar.gov.in during the yearly window (last one: Feb to Mar 2026).'],
+ docs:BIZDOCS,where:'udyami.bihar.gov.in',link:'https://udyami.bihar.gov.in/'}
+];
+
+
+SCH.forEach(x=>{x.co=x.co||'IN';x.who=x.who||['cit'];});
+['tnev','kaev','mhev','dlev','petrol2','petrol4','evcar'].forEach(id=>{const x=SCH.find(v=>v.id===id);if(x)x.who=['cit','res'];});
+SCH.push(
+{co:'IN',id:'intour',n:'Foreign tourists in India: tax on shopping',lv:'C',c:'visit',sub:'tax',w:0,a:[18,99],st:'Info',who:['tour'],
+ g:'No airport GST refund for tourists right now',
+ ben:['India does not currently run a GST refund for foreign tourists at airports, so the price you pay in shops is final.','Duty-free shops at international airports sell without GST.'],
+ el:['Foreign visitors.'],how:['Keep invoices; check with customs at departure if a scheme starts.'],docs:[],where:'Airport customs',link:'https://www.cbic.gov.in/'},
+// ---------------- United States ----------------
+{co:'US',id:'sba7a',n:'SBA 7(a) loans',lv:'C',c:'biz',sub:'loan',w:0,a:[18,99],st:'Open (citizens only)',who:['cit'],
+ g:'Government-backed business loans up to $5 million',
+ ben:['SBA guarantees part of a bank loan, so banks lend on better terms and longer repayment.','Use for working capital, equipment, buying a business or real estate.'],
+ el:['From 1 March 2026, 100% of the business must be owned by US citizens or US nationals living in the US. Green card holders are no longer eligible.','For-profit small business that meets SBA size rules.'],
+ how:['Use SBA Lender Match on sba.gov or ask an SBA-approved bank.','Prepare a business plan, tax returns and financial statements.'],
+ docs:['Business plan','Personal and business tax returns','Financial statements','Proof of citizenship','Business licences'],where:'SBA-approved lenders, sba.gov Lender Match',link:'https://www.sba.gov/funding-programs/loans'},
+{co:'US',id:'sbamicro',n:'SBA Microloan',lv:'C',c:'biz',sub:'loan',w:0,a:[18,99],st:'Open (citizens only)',who:['cit'],
+ g:'Small loans up to $50,000 through nonprofit lenders',
+ ben:['Loans up to $50,000 for startups and small businesses.','Lenders also give free training and coaching.'],
+ el:['Owners must be US citizens or nationals living in the US (rule from March 2026).'],
+ how:['Find an SBA microlender near you on sba.gov and apply with a short plan.'],
+ docs:['Business plan','ID and proof of citizenship','Bank statements'],where:'SBA microloan intermediaries',link:'https://www.sba.gov/funding-programs/loans/microloans'},
+{co:'US',id:'wbc',n:'SBA Women\'s Business Centers',lv:'C',c:'women',sub:'skill',w:2,a:[18,99],st:'Open',who:['cit','res'],
+ g:'Free or low-cost coaching for women starting a business',
+ ben:['One-on-one counselling, business plan help, loan application help and workshops.','More than 100 centres across the country, many with online sessions.'],
+ el:['Women entrepreneurs at any stage; many centres also serve men.'],
+ how:['Find your nearest centre on sba.gov and book a session.'],docs:[],where:'Local Women\'s Business Center',link:'https://www.sba.gov/local-assistance/resource-partners/womens-business-centers'},
+{co:'US',id:'wosb',n:'Women-Owned Small Business (WOSB) contracting',lv:'C',c:'women',sub:'loan',w:2,a:[18,99],st:'Open',who:['cit'],
+ g:'Access to federal contracts set aside for women-owned firms',
+ ben:['Compete for federal contracts reserved for women-owned small businesses in certain industries.'],
+ el:['At least 51% owned and controlled by women who are US citizens.','Small business by SBA size standards.'],
+ how:['Get certified free on certify.sba.gov, then register on SAM.gov.'],docs:['Ownership documents','Citizenship proof','Tax returns'],where:'certify.sba.gov',link:'https://certify.sba.gov/'},
+{co:'US',id:'saversmatch',n:'Saver\'s Match (from 2027)',lv:'C',c:'elder',sub:'save',w:0,a:[18,99],st:'Starts 2027',who:['cit','res'],
+ g:'Government adds up to $1,000 a year to your retirement account',
+ ben:['Federal match of 50% on up to $2,000 a year of retirement savings: up to $1,000.','Paid into your IRA or workplace plan (non-Roth account that accepts it).','Replaces the Saver\'s Credit from 2027.'],
+ el:['Age 18+, not a full-time student, not claimed as a dependent.','2027 income: full match for single filers up to $20,500; phases out by $35,500 (joint $71,000).','Must file a US tax return as a resident.'],
+ how:['Contribute to an IRA or 401(k) during 2027.','Claim with Form 8880-A on your 2027 tax return in 2028.'],docs:['Tax return','Retirement account details'],where:'IRS, your retirement plan provider',link:'https://www.irs.gov/SaversMatch'},
+{co:'US',id:'ssa',n:'Social Security retirement',lv:'C',c:'elder',sub:'pension',w:0,a:[62,120],st:'Open',who:['cit','res'],
+ g:'Monthly pension from age 62 based on your work record',
+ ben:['Monthly payment for life, adjusted for inflation every year.','Full amount at full retirement age (67 for people born 1960 or later); smaller if you start at 62, larger if you wait to 70.','Spouse and survivor benefits.'],
+ el:['Usually 40 work credits (about 10 years of paying Social Security tax).','Citizens and lawfully present noncitizens who earned the credits.'],
+ how:['Apply online at ssa.gov up to 4 months before you want payments to start, or at a local office.'],docs:['Social Security number','Birth certificate','W-2 or self-employment tax returns','Bank details'],where:'ssa.gov or local Social Security office',link:'https://www.ssa.gov/retirement'},
+{co:'US',id:'medicare',n:'Medicare',lv:'C',c:'elder',sub:'health',w:0,a:[65,120],st:'Open',who:['cit','res'],
+ g:'Federal health insurance from age 65',
+ ben:['Part A hospital cover, usually premium-free if you worked 10 years.','Part B doctor visits and Part D drugs for a monthly premium.'],
+ el:['Age 65+ and a citizen, or a permanent resident living in the US for 5 years in a row.','Younger people with certain disabilities.'],
+ how:['Sign up in the 7-month window around your 65th birthday at ssa.gov to avoid late penalties.'],docs:['Social Security number','Proof of age and residency'],where:'ssa.gov / medicare.gov',link:'https://www.medicare.gov/'},
+{co:'US',id:'ssi',n:'Supplemental Security Income (SSI)',lv:'C',c:'elder',sub:'pension',w:0,a:[65,120],st:'Open',who:['cit','res'],
+ g:'Monthly cash help for people 65+ with very low income',
+ ben:['Monthly payment for people aged 65+, blind or disabled, with limited income and assets.'],
+ el:['Low income and assets under the limits.','Citizens and some qualified noncitizens.'],
+ how:['Apply at ssa.gov or a Social Security office.'],docs:['ID and age proof','Income and bank records'],where:'ssa.gov',link:'https://www.ssa.gov/ssi'},
+{co:'US',id:'usev',n:'Federal EV tax credit',lv:'C',c:'veh',sub:'4w',fuel:'ev',w:0,a:[18,99],st:'Ended',who:['cit','res'],
+ g:'The $7,500 federal credit ended on 30 Sept 2025',
+ ben:['No federal credit for new or used EVs bought after 30 September 2025.','Look for state rebates and utility offers instead: pick a state above.'],
+ el:['Not available for new purchases.'],how:['Check state and utility incentives by ZIP code.'],docs:[],where:'fueleconomy.gov',link:'https://fueleconomy.gov/feg/tax2023.shtml'},
+{co:'US',id:'coev',n:'Colorado EV tax credit',lv:'Colorado',c:'veh',sub:'4w',fuel:'ev',w:0,a:[18,99],st:'2026 amounts',who:['cit','res'],
+ g:'$750 credit, up to $3,250 on EVs under $35,000',
+ ben:['Base credit $750 for a new EV in 2026 (MSRP up to $80,000).','Extra $2,500 if the MSRP is under $35,000.','Many dealers take the credit as a discount at purchase.'],
+ el:['Vehicle titled and registered in Colorado; Colorado taxpayer.'],how:['Assign the credit to the dealer, or claim it on your Colorado tax return.'],docs:['Purchase or lease contract','Colorado registration'],where:'Dealer or Colorado Department of Revenue',link:'https://tax.colorado.gov/electric-vehicle-tax-credits'},
+{co:'US',id:'nyev',n:'New York Drive Clean Rebate',lv:'New York',c:'veh',sub:'4w',fuel:'ev',w:0,a:[18,99],st:'Open',who:['cit','res'],
+ g:'$500 to $2,000 off a new EV at the dealer',
+ ben:['Point-of-sale rebate of $500 to $2,000 depending on the car\'s range and price.','$30 million added in April 2026.'],
+ el:['New York resident buying or leasing an eligible new EV at a participating dealer.'],how:['The dealer applies the rebate on your invoice.'],docs:['NY address proof'],where:'Participating NY dealers',link:'https://www.nyserda.ny.gov/'},
+{co:'US',id:'njev',n:'Charge Up New Jersey',lv:'New Jersey',c:'veh',sub:'4w',fuel:'ev',w:0,a:[18,99],st:'Yearly rounds',who:['cit','res'],
+ g:'EV rebate of $1,500, up to $4,000 with Charge Up+',
+ ben:['$1,500 point-of-sale incentive on eligible new EVs.','Extra $2,500 for income-qualified buyers under Charge Up+.','Funds open in yearly rounds and can run out.'],
+ el:['New Jersey resident buying from a participating dealer.'],how:['Ask the dealer if the current round has funds.'],docs:['NJ address proof','Income proof for Charge Up+'],where:'Participating NJ dealers',link:'https://chargeup.njcleanenergy.com/'},
+{co:'US',id:'usice',n:'Gas car or motorcycle',lv:'C',c:'veh',sub:'2w',sub2:'4w',fuel:'ice',w:0,a:[18,99],st:'Info',who:['cit','res'],
+ g:'No purchase subsidy; regular auto loans only',
+ ben:['No federal or state subsidy for gas vehicles.','Credit unions often have the lowest auto-loan rates.'],el:['Anyone.'],how:['Compare credit union and bank auto-loan rates before the dealer\'s offer.'],docs:[],where:'Banks and credit unions',link:'https://www.consumerfinance.gov/consumer-tools/auto-loans/'},
+{co:'US',id:'fsamicro',n:'USDA FSA Microloan',lv:'C',c:'farm',sub:'poultry',sub2:'crop',w:0,a:[18,99],st:'Open',who:['cit','res'],
+ g:'Farm loans up to $50,000, rate capped at 5% for beginners',
+ ben:['Up to $50,000 for livestock, poultry, equipment, feed, seed and supplies.','Interest capped at 5% for beginning and veteran farmers.','Simpler paperwork and flexible experience rules.'],
+ el:['Small or beginning farmers unable to get credit elsewhere; US citizen, national or permanent resident (confirm with FSA).'],
+ how:['Contact your local USDA Service Center and fill the microloan application.'],docs:['ID','Farm plan','Income and expense estimates'],where:'Local USDA Service Center',link:'https://www.fsa.usda.gov/microloans'},
+{co:'US',id:'fsadirect',n:'USDA FSA farm operating and ownership loans',lv:'C',c:'farm',sub:'crop',sub2:'poultry',w:0,a:[18,99],st:'Open',who:['cit','res'],
+ g:'Up to $400,000 operating and $600,000 ownership loans',
+ ben:['Direct operating loans up to $400,000 (April 2026 rate 4.75%).','Direct farm ownership loans up to $600,000, up to 40 years (April 2026 rate 5.75%).','Down Payment Loan for beginning farmers buying land.'],
+ el:['Family-size farmers; priority funds for beginning farmers (10 years or less of operating).'],
+ how:['Apply at your local FSA office or with the Loan Assistance Tool on farmers.gov.'],docs:['Farm plan','Tax returns','Financial statement'],where:'farmers.gov',link:'https://www.farmers.gov/loans'},
+{co:'US',id:'txrefund',n:'Texas sales tax refund for international visitors',lv:'Texas',c:'visit',sub:'tax',w:0,a:[18,99],st:'Open',who:['tour'],
+ g:'Get sales tax back on goods you take out of the US',
+ ben:['Foreign visitors can reclaim Texas sales tax through private refund companies (a fee is deducted).','There is no national US tourist tax refund; Louisiana\'s program ended in July 2024.'],
+ el:['Foreign passport holder; goods leave the US within 30 days of purchase.'],how:['Keep itemised receipts and claim at a refund location such as major malls or the airport.'],docs:['Passport','Receipts','Travel ticket'],where:'Private refund operators in Texas malls and airports',link:'https://comptroller.texas.gov/taxes/sales/'},
+// ---------------- UAE ----------------
+{co:'AE',id:'khalifa',n:'Khalifa Fund for Enterprise Development',lv:'Abu Dhabi',c:'biz',sub:'loan',w:1,a:[18,65],st:'Open',who:['cit'],
+ g:'Interest-free loans, training and support for Emirati SMEs',
+ ben:['Medium-term interest-free funding in priority sectors: healthcare, education, agriculture, ICT, tourism, manufacturing.','Training, advisory and help applying for funding.','Partnership with the Emirates Businesswomen Council for women entrepreneurs.'],
+ el:['UAE national with a licensed business in an eligible sector.'],how:['Register on the Khalifa Fund website and choose a programme.'],docs:['Emirates ID','Family book','Trade licence','Business plan'],where:'Khalifa Fund, Abu Dhabi and Al Ain',link:'https://www.khalifafund.ae/'},
+{co:'AE',id:'dubaisme',n:'Dubai SME (Mohammed bin Rashid Establishment for SME Development)',lv:'Dubai',c:'biz',sub:'loan',w:1,a:[21,65],st:'Open',who:['cit'],
+ g:'Funding, licences and support for Emirati startups in Dubai',
+ ben:['Startup funding through the Mohammed bin Rashid Fund for SMEs (about AED 44 million given in 2025).','Discounted licences, procurement access and mentoring.'],
+ el:['UAE nationals starting or growing a business in Dubai.'],how:['Register on the Dubai SME website.'],docs:['Emirates ID','Family book','Business plan'],where:'Dubai SME',link:'https://sme.ae/'},
+{co:'AE',id:'mbrif',n:'Mohammed bin Rashid Innovation Fund',lv:'C',c:'start',sub:'loan',w:0,a:[18,99],st:'Open',who:['cit','res'],
+ g:'Finance for innovative startups in priority sectors',
+ ben:['Guarantee-backed financing and accelerator support for innovative projects in technology, education, renewable energy, water, health, space and transport.'],
+ el:['Innovative company based in the UAE (confirm current nationality rules on the fund\'s site).'],how:['Apply online through the Ministry of Economy page for the fund.'],docs:['Trade licence','Pitch deck','Financials'],where:'Ministry of Economy',link:'https://www.moet.gov.ae/en/mohammed-bin-rashid-innovation-fund'},
+{co:'AE',id:'nafis',n:'Nafis (Emiratis in the private sector)',lv:'C',c:'biz',sub:'salary',w:1,a:[18,99],st:'Till 2040; new rules Sept 2026',who:['cit'],
+ g:'Salary support, child allowance and pension help',
+ ben:['Monthly salary top-up for Emiratis in private jobs (amount by education and salary).','Child allowance with no cap on number of children.','New support up to AED 3,000 a month for wives of Emiratis and children of Emirati mothers working in the private sector.','Pension contribution support.'],
+ el:['UAE national in a private-sector job earning AED 6,000 to AED 20,000 a month.'],how:['Register on nafis.gov.ae with your UAE Pass.'],docs:['UAE Pass','Employment contract'],where:'nafis.gov.ae',link:'https://nafis.gov.ae/'},
+{co:'AE',id:'gpssa',n:'GPSSA pension (Emiratis)',lv:'C',c:'elder',sub:'pension',w:0,a:[18,120],st:'Open',who:['cit'],
+ g:'State pension for Emiratis in government and private jobs',
+ ben:['Monthly pension after qualifying years of service, plus end-of-service and survivor benefits.','Nafis can cover part of the contribution for private-sector Emiratis.'],
+ el:['UAE nationals employed in the UAE (Abu Dhabi has its own fund).'],how:['Your employer registers you; track it on the GPSSA app.'],docs:['Emirates ID'],where:'GPSSA',link:'https://gpssa.gov.ae/'},
+{co:'AE',id:'eosb',n:'End-of-service Savings Scheme',lv:'C',c:'elder',sub:'pension',w:0,a:[18,99],st:'Open (employer opts in)',who:['res'],
+ g:'Your gratuity is invested each month instead of paid as a lump sum',
+ ben:['Employer pays 5.83% to 8.33% of basic salary every month into an approved fund (Lunate, FAB, Daman, National Bonds).','You get the money plus returns when you leave, protected if the employer goes bust.','You can add your own voluntary savings.'],
+ el:['Private-sector and free-zone employees whose employer joins (not DIFC or ADGM, which have their own schemes).'],how:['Ask HR whether your company has joined; check your account on the fund\'s app.'],docs:[],where:'Your employer, MoHRE',link:'https://u.ae/en/information-and-services/jobs/sector-of-employment/employment-in-the-private-sector/end-of-service-benefits-for-employees-in-the-private-sector'},
+{co:'AE',id:'golden',n:'UAE Golden Visa',lv:'C',c:'visa',sub:'visa',w:0,a:[18,99],st:'Open',who:['res','tour'],
+ g:'10-year renewable residency for investors, talent and entrepreneurs',
+ ben:['10-year self-sponsored residency, including family.','Property route: property worth at least AED 2 million; since Feb 2026 mortgaged property counts on its value alone.','Other routes: AED 2 million investment or deposit, skilled workers on AED 30,000+ basic salary, entrepreneurs, top students.'],
+ el:['Foreign nationals who meet one of the routes.'],how:['Apply through ICP (federal) or GDRFA (Dubai), or DLD for property.'],docs:['Passport','Title deed or investment proof','Salary certificate or licence','Health insurance'],where:'ICP / GDRFA / Dubai Land Department',link:'https://u.ae/en/information-and-services/visa-and-emirates-id/residence-visas/golden-visa'},
+{co:'AE',id:'vatrefund',n:'Tourist VAT refund',lv:'C',c:'visit',sub:'tax',w:0,a:[18,99],st:'Open',who:['tour'],
+ g:'Get most of the 5% VAT back when you leave',
+ ben:['Refund of VAT on purchases from about 19,000 registered stores and some online shops.','Fees: 13% admin plus AED 3.6 per claim; cash refunds capped at AED 35,000 per 24 hours.'],
+ el:['Non-resident tourist aged 18+.','Minimum AED 250 per invoice; goods must leave within 90 days.'],how:['Ask for a tax-free tag at the shop and show your passport.','Validate at the airport kiosk or the Planet app before departure; choose card or cash refund.'],docs:['Passport','Tax invoices','The goods'],where:'Airport refund kiosks / Planet app',link:'https://tax.gov.ae/en/services/tourist.vat.refunds.aspx'}
+);
+const WHO={IN:[['cit','Indian citizen'],['res','Foreigner living here'],['tour','Tourist']],US:[['cit','US citizen'],['res','Green card or visa'],['tour','Tourist']],AE:[['cit','Emirati'],['res','Expat resident'],['tour','Tourist']]};
+
+const CATS=[['all','All'],['biz','Business & jobs'],['start','Startup'],['women','Women'],['veh','Vehicles'],['farm','Farming & animals'],['elder','Elderly & pension'],['save','Savings & tax accounts'],['visa','Visas & residency'],['visit','Tourists']];
+const SUBS={save:[['save','Savings'],['pension','Pension']],biz:[['loan','Loans'],['subsidy','Subsidy'],['salary','Salary support'],['artisan','Artisans & vendors']],start:[['grant','Grants & funds'],['loan','Loans'],['tax','Tax benefits']],veh:[['2w','Two-wheeler'],['4w','Four-wheeler'],['3w','Three-wheeler']],farm:[['poultry','Poultry'],['goat','Goat, sheep, pig'],['fish','Fish'],['crop','Crop & farm credit']],elder:[['save','Savings'],['pension','Pension'],['health','Health']]};
+const FUEL=[['all','Any fuel'],['ev','Electric (EV)'],['ice','Petrol / diesel']];
+const LVL={IN:['Central','State','All states'],US:['Federal','State','All states'],AE:['Federal','Emirate','All emirates']};
+Object.assign(LVL,{SA:['National','Region','All regions'],OM:['National','Region','All'],QA:['National','Local','All'],KW:['National','Local','All'],BH:['National','Local','All'],CA:['Federal','Province','All provinces'],UK:['UK-wide','Nation','All nations'],DE:['Federal','State','All states'],AU:['Federal','State','All states'],SG:['National','Local','All'],IE:['National','Local','All'],NZ:['National','Local','All']});
+Object.assign(WHO,{SA:[['cit','Saudi citizen'],['res','Expat resident'],['tour','Tourist']],OM:[['cit','Omani citizen'],['res','Expat resident'],['tour','Tourist']],QA:[['cit','Qatari citizen'],['res','Expat resident'],['tour','Tourist']],KW:[['cit','Kuwaiti citizen'],['res','Expat resident'],['tour','Tourist']],BH:[['cit','Bahraini citizen'],['res','Expat resident'],['tour','Tourist']],CA:[['cit','Citizen'],['res','PR or work permit'],['tour','Visitor']],UK:[['cit','British citizen'],['res','Visa or settled status'],['tour','Visitor']],DE:[['cit','German / EU citizen'],['res','Residence permit'],['tour','Tourist']],AU:[['cit','Citizen'],['res','PR or visa holder'],['tour','Tourist']],SG:[['cit','Citizen or PR'],['res','Work pass holder'],['tour','Tourist']],IE:[['cit','Irish / EU citizen'],['res','Residence permit'],['tour','Tourist']],NZ:[['cit','Citizen or resident'],['res','Work visa'],['tour','Tourist']]});
+
+const SC2=(co,o)=>Object.assign({co,w:0,a:[18,99],docs:[],who:['cit','res']},o);
+SCH.push(
+SC2('SA',{id:'sahs',n:'Sah savings sukuk',lv:'C',c:'save',sub:'save',st:'Monthly issues',who:['cit'],g:'Government-backed 1-year savings at a fixed return (4.80% in Sept 2026)',
+ ben:['Fixed return paid at maturity after 1 year; no fees.','SAR 1,000 to SAR 200,000 per issue.','Part of Vision 2030 plan to raise savings from about 6% to 10% of income.'],el:['Saudi citizens aged 18+.'],how:['Subscribe in the issue window (usually 2 to 3 days each month) through SNB Capital, Al Rajhi Capital, Alinma Investment, Aljazira Capital or SAB Invest.'],where:'Approved investment apps',link:'https://www.ndmc.gov.sa/'}),
+SC2('SA',{id:'savat',n:'Tourist VAT refund',lv:'C',c:'visit',sub:'tax',st:'Open',who:['tour'],g:'Get back the 15% VAT on shopping when you leave',
+ ben:['Refund of 15% VAT on eligible purchases at registered stores.','Card or cash refund at Riyadh, Jeddah and Dammam airports.'],el:['Non-resident tourists aged 18+, and GCC nationals.','Minimum spend SAR 500.'],how:['Ask for a tax-free form when you pay, then validate at the airport before departure.'],docs:['Passport','Tax-free forms','The goods'],where:'Airport refund points',link:'https://zatca.gov.sa/'}),
+SC2('OM',{id:'omsukuk',n:'Government sukuk issues',lv:'C',c:'save',sub:'save',st:'Check each issue',g:'Fixed-profit government sukuk (4.85% on the Oct 2026 7-year issue)',
+ ben:['Fixed yearly profit backed by the Ministry of Finance.','Tradable on the Muscat Stock Exchange.'],el:['Check each issue\'s prospectus for who can subscribe.'],how:['Subscribe through a bank or broker during the issue window.'],where:'Banks and Muscat Stock Exchange brokers',link:'https://www.msx.om/'}),
+SC2('OM',{id:'omvat',n:'Tourist VAT refund',lv:'C',c:'visit',sub:'tax',st:'Announced, not yet live',who:['tour'],g:'A tourist VAT refund is planned',
+ ben:['Oman\'s Tax Authority said in February 2026 it will launch a tourist VAT refund once operators and refund rates are agreed.'],el:['Expected for non-resident tourists.'],how:['Not yet available; check the Tax Authority site before travelling.'],where:'Oman Tax Authority',link:'https://tms.taxoman.gov.om/'}),
+SC2('QA',{id:'qanovat',n:'Shopping tax for tourists',lv:'C',c:'visit',sub:'tax',st:'Info',who:['tour'],g:'Qatar has no VAT, so there is nothing to refund',ben:['Prices in shops include no VAT.'],el:['Everyone.'],how:['No action needed.'],where:'',link:'https://www.gta.gov.qa/'}),
+SC2('KW',{id:'kwnovat',n:'Shopping tax for tourists',lv:'C',c:'visit',sub:'tax',st:'Info',who:['tour'],g:'Kuwait has no VAT, so there is nothing to refund',ben:['Prices in shops include no VAT.'],el:['Everyone.'],how:['No action needed.'],where:'',link:'https://www.mof.gov.kw/'}),
+SC2('BH',{id:'bhvat',n:'Tourist VAT refund',lv:'C',c:'visit',sub:'tax',st:'Open',who:['tour'],g:'Claim back Bahrain\'s 10% VAT on shopping',ben:['Refund of VAT on eligible goods from participating stores, minus a fee.'],el:['Non-resident tourists; goods leave Bahrain with you.'],how:['Ask for a tax-free tag in store; validate at Bahrain International Airport.'],docs:['Passport','Tax invoices','The goods'],where:'Bahrain International Airport',link:'https://www.nbr.gov.bh/'}),
+SC2('CA',{id:'tfsa',n:'Tax-Free Savings Account (TFSA)',lv:'C',c:'save',sub:'save',st:'2027 limit set',g:'$7,500 of new tax-free room in 2027',
+ ben:['Investments grow and come out tax-free.','2027 limit $7,500 (up from $7,000); unused room carries forward. Someone eligible since 2009 has $116,500 of total room.'],el:['Canadian residents aged 18+ with a SIN. New residents start building room from the day they arrive.'],how:['Open at any bank or brokerage; check your room in CRA My Account.'],where:'Bank or brokerage',link:'https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/tax-free-savings-account.html'}),
+SC2('CA',{id:'rrsp',n:'RRSP',lv:'C',c:'save',sub:'pension',st:'2027 limit set',g:'Tax deduction on retirement savings up to $35,390 in 2027',
+ ben:['Contributions reduce your taxable income now; tax is paid when you withdraw.','2027 limit: 18% of last year\'s earned income, up to $35,390.'],el:['Canadian taxpayers with earned income, up to age 71.'],how:['Open at a bank or brokerage; your room is on your notice of assessment.'],where:'Bank, brokerage or employer plan',link:'https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans.html'}),
+SC2('CA',{id:'oas',n:'Old Age Security and CPP',lv:'C',c:'elder',sub:'pension',a:[65,120],st:'Open',g:'Government pensions from age 65 (CPP can start at 60)',
+ ben:['OAS: monthly pension from 65 based on years lived in Canada after 18.','CPP: pension based on your contributions; start between 60 and 70.'],el:['OAS: usually 10+ years of residence in Canada after age 18.','CPP: you paid CPP contributions.'],how:['Apply through My Service Canada Account.'],where:'Service Canada',link:'https://www.canada.ca/en/services/benefits/publicpensions.html'}),
+SC2('CA',{id:'canovat',n:'Shopping tax for tourists',lv:'C',c:'visit',sub:'tax',st:'Info',who:['tour'],g:'No general GST/HST refund for tourists',ben:['Canada ended its visitor rebate in 2007; only some tour packages and convention costs qualify.'],el:['Visitors.'],how:['Keep receipts only if you bought an eligible tour package.'],where:'',link:'https://www.canada.ca/en/revenue-agency.html'}),
+SC2('UK',{id:'isa',n:'ISA allowance',lv:'C',c:'save',sub:'save',st:'Cash limit changes Apr 2027',g:'£20,000 a year tax-free; cash ISAs capped at £12,000 for under-65s from April 2027',
+ ben:['All interest and gains inside ISAs are tax-free.','Overall £20,000 a year until April 2031.','From 6 April 2027, under-65s can put only £12,000 a year into cash ISAs; the rest must go into stocks and shares or other ISAs.'],el:['UK residents aged 18+ (16+ for cash ISAs before April 2027).'],how:['Open with a bank, building society or investment platform.'],where:'Banks and ISA platforms',link:'https://www.gov.uk/individual-savings-accounts'}),
+SC2('UK',{id:'lisa',n:'Lifetime ISA',lv:'C',c:'save',sub:'save',a:[18,39],st:'Open',g:'Government adds 25%: up to £1,000 a year',
+ ben:['Save up to £4,000 a year; government adds 25%.','Use for a first home up to the price cap, or from age 60.','25% penalty on other withdrawals.'],el:['Age 18 to 39 to open; pay in until 50.'],how:['Open with a LISA provider.'],where:'LISA providers',link:'https://www.gov.uk/lifetime-isa'}),
+SC2('UK',{id:'pbonds',n:'Premium Bonds',lv:'C',c:'save',sub:'save',a:[16,120],st:'Open',g:'Tax-free prizes; prize fund rate 4.35% from Sept 2026',
+ ben:['Monthly draw for tax-free prizes from £25 to £1 million.','100% backed by HM Treasury; withdraw any time.','Odds 21,000 to 1 per £1 bond.'],el:['Age 16+ (parents can buy for children). £25 to £50,000.'],how:['Buy on nsandi.com or the NS&I app.'],where:'nsandi.com',link:'https://www.nsandi.com/products/premium-bonds'}),
+SC2('UK',{id:'sul',n:'Start Up Loans',lv:'C',c:'biz',sub:'loan',st:'Open',g:'Government-backed personal loans up to £25,000 to start a business',
+ ben:['Unsecured loan up to £25,000 per founder at a fixed rate, repaid over 1 to 5 years (check current rate).','Free mentoring for 12 months.'],el:['UK resident aged 18+, business under 3 years old.'],how:['Apply online at startuploans.co.uk with a business plan and cash-flow forecast.'],docs:['Business plan','Cash-flow forecast','ID and address proof'],where:'British Business Bank',link:'https://www.startuploans.co.uk/'}),
+SC2('UK',{id:'uknovat',n:'Shopping tax for tourists',lv:'C',c:'visit',sub:'tax',st:'Info',who:['tour'],g:'No VAT refund for tourists since 2021',ben:['Great Britain ended tax-free shopping for visitors on 1 January 2021.','Some shops offer VAT-free shipping straight to your home abroad.'],el:['Visitors.'],how:['Ask the shop about direct export.'],where:'',link:'https://www.gov.uk/tax-on-shopping'}),
+SC2('DE',{id:'avdep',n:'Altersvorsorgedepot (replaces Riester)',lv:'C',c:'save',sub:'pension',st:'Starts Jan 2027',g:'State-subsidised retirement investment account from 2027',
+ ben:['Invest your own money plus state top-ups in ETFs or funds, with no capital guarantee required.','Extra top-ups for children and savers under 25.','Flexible payout plans; first payouts from 65.'],el:['People with German pension insurance; self-employed can join from 2027.'],how:['Open with a certified bank or broker from January 2027; the subsidy for all of 2027 is available even if you open in December.'],where:'Certified banks and brokers',link:'https://www.bundesfinanzministerium.de/'}),
+SC2('DE',{id:'fruehstart',n:'Frühstart-Rente',lv:'C',c:'save',sub:'save',a:[18,99],st:'Being introduced',g:'State pays €10 a month into a child\'s investment account',
+ ben:['The government pays €10 a month for each eligible child into an investment account.','Starts with children born in 2020 (age 6 in 2026); one new birth year added each year.','Tax-free until payout; money can\'t be taken out before 65.'],el:['Parents of eligible children living in Germany.'],how:['Open the account through a provider once the law is in force.'],where:'Banks and brokers',link:'https://www.bundesfinanzministerium.de/Content/DE/FAQ/fruehstart-rente.html'}),
+SC2('DE',{id:'gruend',n:'Gründungszuschuss (start-up grant)',lv:'C',c:'biz',sub:'subsidy',st:'Open',g:'Unemployment benefit plus €300 a month while you start a business',
+ ben:['6 months: your ALG I amount plus €300 a month.','Possible 9 more months of €300 a month.','Grant, not a loan.'],el:['Receiving unemployment benefit (ALG I) with at least 150 days left.','Approved business plan.'],how:['Talk to your Arbeitsagentur adviser before you start; submit plan with an expert review (IHK).'],where:'Bundesagentur für Arbeit',link:'https://www.arbeitsagentur.de/'}),
+SC2('DE',{id:'devat',n:'Tourist VAT refund',lv:'C',c:'visit',sub:'tax',st:'Open',who:['tour'],g:'Claim back up to 19% VAT on goods you take out of the EU',
+ ben:['Refund of German VAT, minus operator fees.'],el:['Residents of non-EU countries; minimum purchase over €50 per receipt.','Goods leave the EU within 3 months.'],how:['Ask for a tax-free form, get it stamped by customs when leaving the EU, then claim from the refund operator.'],docs:['Passport','Receipts and tax-free forms','The goods'],where:'Airport customs and refund desks',link:'https://www.zoll.de/'}),
+SC2('AU',{id:'super',n:'Superannuation (super guarantee)',lv:'C',c:'save',sub:'pension',st:'Open',g:'Employers pay 12% of your pay into super, now every payday',
+ ben:['12% super guarantee; paid with wages from July 2026 (Payday Super).','Before-tax contributions taxed at 15%, up to $32,500 a year (2026-27).','After-tax cap $130,000.'],el:['Employees, including most temporary visa holders (who can claim it back when they leave).'],how:['Choose a fund and give the details to your employer; check on myGov.'],where:'Your super fund, ATO',link:'https://www.ato.gov.au/individuals-and-families/super-for-individuals-and-families'}),
+SC2('AU',{id:'cocontrib',n:'Government super co-contribution',lv:'C',c:'save',sub:'pension',a:[18,70],st:'Open',who:['cit'],g:'Government adds up to $500 to your super',
+ ben:['Government adds 50c for every $1 of after-tax super contributions, up to $500 a year.'],el:['Low or middle income (thresholds change each year); at least 10% of income from work or business.'],how:['Make an after-tax contribution and lodge your tax return; it is paid automatically.'],where:'ATO',link:'https://www.ato.gov.au/'}),
+SC2('AU',{id:'trs',n:'Tourist Refund Scheme (TRS)',lv:'C',c:'visit',sub:'tax',st:'Open',who:['tour','res'],g:'Get back the 10% GST on goods you take overseas',
+ ben:['Claim GST and wine tax back at the airport.'],el:['Spend A$300+ (including GST) from one business, bought within 60 days of leaving.'],how:['Use the TRS app before you fly; show goods and invoices at the TRS counter after passport control.'],docs:['Passport','Tax invoices','Boarding pass','The goods'],where:'International airport TRS counters',link:'https://www.abf.gov.au/entering-and-leaving-australia/tourist-refund-scheme'}),
+SC2('SG',{id:'ssbs',n:'Singapore Savings Bonds',lv:'C',c:'save',sub:'save',st:'Monthly issues',g:'Safe government bonds; Dec 2026 issue averages 2.39% over 10 years',
+ ben:['Interest steps up each year you hold it.','Redeem any month with no penalty.','From S$500.'],el:['Anyone aged 18+ with a bank account and CDP account.'],how:['Apply via DBS/POSB, OCBC or UOB ATM or app before the monthly closing date.'],where:'Bank apps and ATMs',link:'https://www.mas.gov.sg/bonds-and-bills/singapore-savings-bonds'}),
+SC2('SG',{id:'mrss',n:'CPF Matched Retirement Savings Scheme',lv:'C',c:'elder',sub:'save',a:[55,120],st:'Open',who:['cit'],g:'Government matches cash top-ups to your retirement savings',
+ ben:['Government matches each dollar of cash top-up to your Retirement Account, up to a yearly cap.','More members became eligible in 2026.'],el:['Singapore citizens aged 55+ with retirement savings below the Basic Retirement Sum (check current limits).'],how:['Top up via the CPF website or app; matching is automatic.'],where:'CPF Board',link:'https://www.cpf.gov.sg/'}),
+SC2('SG',{id:'sggst',n:'Tourist GST refund (eTRS)',lv:'C',c:'visit',sub:'tax',st:'Open',who:['tour'],g:'Claim back the 9% GST on shopping',
+ ben:['Refund of GST, minus admin fee, to card, cash or e-wallet.'],el:['Visitors aged 16+; spend S$100+ per participating shop.','Leave Singapore with the goods within 2 months.'],how:['Get an eTRS ticket at the shop; apply at the Changi Airport kiosk before check-in.'],docs:['Passport','eTRS tickets','The goods'],where:'Changi Airport eTRS kiosks',link:'https://www.iras.gov.sg/'}),
+SC2('IE',{id:'iestate',n:'Ireland State Savings',lv:'C',c:'save',sub:'save',st:'Rates raised Aug 2026',g:'Tax-free government savings: up to 2.29% AER',
+ ben:['5-year Savings Certificate 2.29% AER; 3-year Savings Bond 1.96% AER (from 30 Aug 2026).','All returns tax-free; backed by the State.','Prize Bonds: weekly top prize doubled to €100,000.'],el:['Anyone with a PPS number and Irish address.'],how:['Apply online at statesavings.ie or at an An Post office.'],where:'statesavings.ie or An Post',link:'https://www.statesavings.ie/'}),
+SC2('IE',{id:'myff',n:'My Future Fund (auto-enrolment pension)',lv:'C',c:'save',sub:'pension',a:[23,60],st:'Open since 2026',g:'You, your employer and the State all pay into your pension',
+ ben:['For every €3 you save, your employer adds €3 and the State adds €1.','Contribution rates rise in steps over 10 years.'],el:['Employees aged 23 to 60 earning over €20,000 without a workplace pension.'],how:['Enrolled automatically by your employer.'],where:'Your employer / myfuturefund.ie',link:'https://www.gov.ie/'}),
+SC2('IE',{id:'iera',n:'Retail Investment Account',lv:'C',c:'save',sub:'save',st:'Announced (Budget 2027)',g:'New simpler-tax investment account with a €50,000 threshold',
+ ben:['Announced in Budget 2027 to encourage investing; €50,000 tax-free threshold reported.','Final rules and start date to be confirmed.'],el:['Irish residents (details pending).'],how:['Watch for launch details from the Department of Finance.'],where:'Department of Finance',link:'https://www.gov.ie/'}),
+SC2('IE',{id:'ievat',n:'Tourist VAT refund',lv:'C',c:'visit',sub:'tax',st:'Open',who:['tour'],g:'Claim back Irish VAT on goods you take out of the EU',
+ ben:['Refund of VAT, minus operator fees.'],el:['Residents of non-EU countries; goods leave the EU within 3 months.'],how:['Ask for a tax-free form; get it validated at Dublin or Shannon airport.'],docs:['Passport','Tax-free forms','The goods'],where:'Airport refund desks',link:'https://www.revenue.ie/'}),
+SC2('NZ',{id:'kiwisaver',n:'KiwiSaver',lv:'C',c:'save',sub:'pension',st:'New rates Apr 2026',g:'Employer 3.5% plus government 25c per $1 (up to $260.72 a year)',
+ ben:['Default contributions 3.5% from you and 3.5% from your employer (4% from April 2028).','Government adds 25c for every $1 you put in, up to $260.72 a year.','Can be used for a first home.'],el:['NZ citizens and residents living in NZ; government contribution from age 16.'],how:['Join through your employer or a provider.'],where:'Employer or KiwiSaver provider',link:'https://www.ird.govt.nz/kiwisaver'}),
+SC2('NZ',{id:'nzsuper',n:'NZ Superannuation',lv:'C',c:'elder',sub:'pension',a:[65,120],st:'Open',g:'Government pension from age 65',
+ ben:['Fortnightly pension for life from 65, not means-tested.'],el:['Age 65+, living in NZ, with enough years of residence after age 20.'],how:['Apply through MyMSD a few weeks before you turn 65.'],where:'Work and Income (MSD)',link:'https://www.workandincome.govt.nz/'}),
+SC2('NZ',{id:'nznogst',n:'Shopping tax for tourists',lv:'C',c:'visit',sub:'tax',st:'Info',who:['tour'],g:'No GST refund for tourists',ben:['GST can be skipped only if the shop sends goods directly overseas.'],el:['Visitors.'],how:['Ask the shop about export shipping.'],where:'',link:'https://www.ird.govt.nz/'})
+);
+SCH.forEach(x=>{if(['sahs','omsukuk','tfsa','rrsp','isa','lisa','pbonds','iestate','ssbs'].includes(x.id))x.who=x.who||['cit','res'];});
+
+const chipRow=(arr,cur,attr)=>arr.map(([v,l])=>`<button class="chip" data-${attr}="${v}" aria-pressed="${cur===v}">${l}</button>`).join('');
+const inCat=(x,c)=>c==='all'||(c==='women'?(x.c==='women'||x.w>0):x.c===c);
+const inSub=(x,v)=>v==='all'||x.sub===v||x.sub2===v;
+function schList(){const q=(G('sq').value||'').trim().toLowerCase();
+ return SCH.filter(x=>{
+  if(x.co!==s.c)return false;
+  if(!inCat(x,s.scat))return false;
+  if(s.scat!=='women'&&!inSub(x,s.ssub))return false;
+  if(s.scat==='veh'&&s.sfuel!=='all'&&x.fuel!==s.sfuel)return false;
+  if(s.swho!=='all'&&!x.who.includes(s.swho))return false;
+  if(s.slv==='C'&&x.lv!=='C')return false;
+  if(s.slv==='S'&&(x.lv==='C'||(s.sst!=='all'&&x.lv!==s.sst)))return false;
+  if(s.slv==='all'&&x.lv!=='C'&&s.sst!=='all'&&x.lv!==s.sst)return false;
+  if(s.sfit&&(s.age<x.a[0]||s.age>x.a[1]||(x.w===2&&s.g==='m')))return false;
+  if(q&&!(x.n+' '+x.g+' '+x.ben.join(' ')+' '+x.lv+' '+(x.sub||'')+' '+(x.fuel==='ev'?'ev electric':'')).toLowerCase().includes(q))return false;
+  return true;});}
+function renderSchemes(){
+ const C0=SCH.filter(x=>x.co===s.c),L0=LVL[s.c],W0=WHO[s.c];
+ const cats=CATS.filter(([v])=>v==='all'||C0.some(x=>inCat(x,v)));
+ if(!cats.some(([v])=>v===s.scat)){s.scat='all';s.ssub='all';}
+ G('scat').innerHTML=chipRow(cats,s.scat,'sc');
+ const subs=(SUBS[s.scat]||[]).filter(([v])=>C0.some(x=>inCat(x,s.scat)&&inSub(x,v)));
+ G('ssub').hidden=subs.length<2;G('ssub').innerHTML=subs.length>1?chipRow([['all','All'],...subs],s.ssub,'ss'):'';
+ G('sfuel').hidden=s.scat!=='veh';G('sfuel').innerHTML=s.scat==='veh'?chipRow(FUEL,s.sfuel,'sf'):'';
+ G('swho').innerHTML=chipRow([['all','Everyone'],...W0],s.swho,'sw');
+ G('slv').innerHTML=`<button data-v="all">All</button><button data-v="C">${L0[0]}</button><button data-v="S">${L0[1]}</button>`;setSeg('slv',s.slv);
+ const sts=[...new Set(C0.filter(x=>x.lv!=='C').map(x=>x.lv))].sort();if(s.sst!=='all'&&!sts.includes(s.sst))s.sst='all';
+ G('sst').innerHTML=`<option value="all">${L0[2]}</option>`+sts.map(x=>`<option value="${esc(x)}"${s.sst===x?' selected':''}>${esc(x)}</option>`).join('');
+ G('sst').setAttribute('aria-label',L0[1]);G('slv').parentElement.hidden=!sts.length;if(!sts.length)s.slv='all';
+ G('ssubt').textContent=`Loans, subsidies, pensions and benefits from the ${s.c==='IN'?'Centre and your state':s.c==='US'?'federal government and your state':s.c==='AE'?'federal government and your emirate':'government of '+(['US','UK','UAE'].includes(C().name)?'the ':'')+C().name}. Tap any scheme for full details.`;
+ G('sfit').checked=!!s.sfit;G('sagev').textContent=s.age;
+ const L=schList(),lvName=x=>x.lv==='C'?L0[0]:x.lv;
+ G('scnt').textContent=`${L.length} ${L.length===1?'scheme':'schemes'}`+(s.sst!=='all'&&s.slv!=='C'?` · ${L0[0]} + ${s.sst}`:'');
+ const wl=x=>x.who.map(w=>(W0.find(([k])=>k===w)||[0,''])[1]).join(', ');
+ G('slist').innerHTML=L.length?L.map(x=>`<button class="sc" data-id="${x.id}"><span class="lv ${x.lv==='C'?'lv-c':'lv-s'}">${esc(lvName(x))}</span><span class="stt ${/not yet|Info|Check|Ended/.test(x.st)?'warn2':''}">${esc(x.st)}</span><h3>${esc(x.n)}</h3><div class="gv">${esc(x.g)}</div><div class="meta">For: ${esc(wl(x))}${x.a[0]>18||x.a[1]<99?` · Age ${x.a[0]}${x.a[1]>=99?'+':' to '+x.a[1]}`:''}${x.w===2?' · Women':x.w===1?' · Extra for women':''}</div></button>`).join(''):`<div class="card"><p style="margin:0">${s.swho==='tour'?'Few money schemes exist for tourists here. Try "Everyone" or another category.':'No scheme matches. Try "All" categories, "Everyone", clear the search, or untick the age filter.'}</p></div>`;
+}
+function openScheme(id){const x=SCH.find(v=>v.id===id);if(!x)return;
+ const li=a=>a.map(t=>`<li>${esc(t)}</li>`).join(''),L0=LVL[x.co],W0=WHO[x.co],lvn=x.lv==='C'?L0[0]:x.lv;
+ G('shn').textContent=lvn+' scheme';
+ G('sbody').innerHTML=`<span class="lv ${x.lv==='C'?'lv-c':'lv-s'}">${esc(lvn)}</span><span class="stt">${esc(x.st)}</span><h1 id="shtitle">${esc(x.n)}</h1><div class="gbig">${esc(x.g)}</div>
+ <div class="chips" style="margin-bottom:12px">${W0.map(([k,l])=>`<span class="tag ${x.who.includes(k)?'t-gov':'t-corp'}">${x.who.includes(k)?'✓':'✕'} ${l}</span>`).join('')}</div>
+ <div class="card"><h2>What you get</h2><ul>${li(x.ben)}</ul></div>
+ <div class="card"><h2>Who can apply</h2><ul>${li(x.el)}</ul><p class="note">Age range used for filtering: ${x.a[0]}${x.a[1]>=99?'+':' to '+x.a[1]}. ${s.age>=x.a[0]&&s.age<=x.a[1]?'Your age ('+s.age+') fits.':'Your age ('+s.age+') is outside this range.'}</p></div>
+ <div class="card"><h2>How to apply</h2><ol>${li(x.how)}</ol></div>
+ ${x.docs.length?`<div class="card"><h2>Documents to keep ready</h2><ul>${li(x.docs)}</ul></div>`:''}
+ <div class="card"><h2>Where to go</h2><p style="margin:0 0 10px">${esc(x.where)}</p><a class="golink" href="${x.link}" target="_blank" rel="noopener">Open official site</a><p class="note">${esc(x.link.replace(/^https?:\/\//,'').replace(/\/$/,''))}</p></div>
+ <p class="note">Checked December 2026. Confirm current amounts and dates with the office before applying. Never pay an agent to "get" a government scheme: applying is free.</p>`;
+ G('sheet').hidden=false;G('sbody').scrollTop=0;G('sback').focus();}
+function show(){
+ ['plan','invest','explore','schemes'].forEach(t=>{G('v'+t).hidden=s.tab!==t;});
+ document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===s.tab)));
+ if(s.tab==='plan')renderPlan();if(s.tab==='invest')renderInvest();if(s.tab==='explore')renderExplore();if(s.tab==='schemes')renderSchemes();
+}
+const upd=()=>{save();show();};
+const FLAG={IN:'🇮🇳',AE:'🇦🇪',SA:'🇸🇦',OM:'🇴🇲',QA:'🇶🇦',KW:'🇰🇼',BH:'🇧🇭',US:'🇺🇸',CA:'🇨🇦',UK:'🇬🇧',DE:'🇩🇪',AU:'🇦🇺',SG:'🇸🇬',IE:'🇮🇪',NZ:'🇳🇿'};
+const ORDER=['IN','AE','SA','OM','QA','KW','BH','US','CA','UK','DE','AU','SG','IE','NZ'];let cg='all';
+function renderPick(){const q=(G('cq').value||'').trim().toLowerCase();G('cgrp').innerHTML=chipRow(GROUPS,cg,'cg');
+ const opt=k=>`<button class="copt" data-k="${k}" aria-pressed="${s.c===k}"><span class="cflag">${FLAG[k]}</span>${esc(D[k].name)}<span class="cs">${D[k].cur}</span></button>`;
+ G('clist').innerHTML=GROUPS.slice(1).filter(([g])=>cg==='all'||cg===g).map(([g,l])=>{const ks=ORDER.filter(k=>D[k].grp===g&&(!q||D[k].name.toLowerCase().includes(q)||D[k].cur.toLowerCase().includes(q)));return ks.length?`<div class="cgh">${l}</div><div class="clist">${ks.map(opt).join('')}</div>`:'';}).join('')||'<p class="sub">No country matches.</p>';}
+function setCtry(){const c=C();G('cflag').textContent=FLAG[s.c];G('cname').textContent=c.name;G('ccur').textContent=c.cur;
+ const sy=/^[A-Z]{3}$/.test(c.sym)?c.sym:c.sym.slice(-2);const fs=sy.length>2?24:sy.length>1?34:48;document.querySelectorAll('.pin text').forEach(t=>{t.textContent=sy;t.setAttribute('font-size',fs);t.setAttribute('y',47+fs*.36);});}
+G('ctry').addEventListener('click',()=>{G('cq').value='';renderPick();G('cpick').hidden=false;G('cq').focus();});
+G('cback').addEventListener('click',()=>{G('cpick').hidden=true;G('ctry').focus();});
+G('cq').addEventListener('input',renderPick);
+G('cgrp').addEventListener('click',e=>{const b=e.target.closest('[data-cg]');if(!b)return;cg=b.dataset.cg;renderPick();});
+G('clist').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;G('cpick').hidden=true;if(b.dataset.k===s.c)return;s.c=b.dataset.k;[s.inc,s.exp]=D[s.c].def;s.left=null;s.dau=false;s.sst='all';s.scat='all';s.ssub='all';s.slv='all';syncInputs();upd();});
+G('inc').addEventListener('input',e=>{s.inc=Math.max(0,+e.target.value||0);if(s.left==null)G('left').value=Math.max(0,s.inc-s.exp);upd();});
+G('exp').addEventListener('input',e=>{s.exp=Math.max(0,+e.target.value||0);if(s.left==null)G('left').value=Math.max(0,s.inc-s.exp);upd();});
+G('left').addEventListener('input',e=>{s.left=e.target.value===''?null:Math.max(0,+e.target.value||0);upd();});
+G('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;s.mode=b.dataset.v;syncInputs();upd();});
+G('gen').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;s.g=b.dataset.v;setSeg('gen',s.g);upd();});
+G('risk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;s.risk=b.dataset.v;setSeg('risk',s.risk);upd();});
+G('cn').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;s.cn=+b.dataset.v;s.cv={2:[80,20,0,0],3:[70,20,10,0],4:[60,20,10,10]}[s.cn];setSeg('cn',s.cn);renderSliders();upd();});
+G('sliders').addEventListener('input',e=>{const i=+e.target.dataset.i;if(isNaN(i))return;let v=+e.target.value;const others=s.cv.slice(0,s.cn-1).reduce((a,b,j)=>j===i?a:a+b,0);if(v+others>100){v=100-others;e.target.value=v;}s.cv[i]=v;upd();});
+G('rules').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;s.rule=b.dataset.r;if(s.rule==='custom')renderSliders();upd();});
+G('age').addEventListener('input',e=>{s.age=+e.target.value;upd();});
+G('dau').addEventListener('change',e=>{s.dau=e.target.checked;upd();});
+G('hz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;s.hz=+b.dataset.h;upd();});
+G('vexplore').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;s.filt=b.dataset.f;upd();});
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;s.tab=b.dataset.t;G('sheet').hidden=true;G('main').scrollTop=0;upd();});
+G('scat').addEventListener('click',e=>{const b=e.target.closest('[data-sc]');if(!b)return;s.scat=b.dataset.sc;s.ssub='all';s.sfuel='all';save();renderSchemes();});
+G('ssub').addEventListener('click',e=>{const b=e.target.closest('[data-ss]');if(!b)return;s.ssub=b.dataset.ss;save();renderSchemes();});
+G('swho').addEventListener('click',e=>{const b=e.target.closest('[data-sw]');if(!b)return;s.swho=b.dataset.sw;save();renderSchemes();});
+G('sfuel').addEventListener('click',e=>{const b=e.target.closest('[data-sf]');if(!b)return;s.sfuel=b.dataset.sf;save();renderSchemes();});
+G('slv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;s.slv=b.dataset.v;save();renderSchemes();});
+G('sst').addEventListener('change',e=>{s.sst=e.target.value;if(s.sst!=='all'&&s.slv==='C')s.slv='all';save();renderSchemes();});
+G('sfit').addEventListener('change',e=>{s.sfit=e.target.checked;save();renderSchemes();});
+G('sq').addEventListener('input',()=>renderSchemes());
+G('slist').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)openScheme(b.dataset.id);});
+G('sback').addEventListener('click',()=>{G('sheet').hidden=true;});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){G('sheet').hidden=true;G('cpick').hidden=true;}});
+syncInputs();if(s.rule==='custom')renderSliders();show();
+}
+</script>
+</body>
+</html>
