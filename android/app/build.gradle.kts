@@ -11,8 +11,8 @@ android {
         applicationId = "com.fundspot.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
         // Live app address. Changes pushed to docs/index.html on GitHub show up here.
         buildConfigField("String", "APP_URL", "\"https://nalanbabu3-crypto.github.io/fundspot/\"")
     }
