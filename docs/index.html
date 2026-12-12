@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FundSpot</title>
-<meta name="claude:search" content="FundSpot is a mobile-style investment planner for India, the US and the UAE. Enter income and expenses, pick a saving rule like 80:20 or 70:20:10, and see the equity and debt mix, which funds, bonds and schemes to use, and what they could grow to. A Schemes tab lists government loans, subsidies, EV incentives, pensions, visas and tourist refunds, filterable by central or state and by citizen, resident or tourist.">
+<meta name="claude:search" content="FundSpot is a mobile-style investment planner for India, the US and the UAE. Enter income and expenses, pick a saving rule like 80:20 or 70:20:10, and see the equity and debt mix, which funds, bonds and schemes to use, and what they could grow to. A Schemes tab lists government loans, subsidies, EV incentives, pensions, visas and tourist refunds, filterable by central or state and by citizen, resident or tourist. A Portfolio tab lets you add stocks, funds, bonds, post office schemes and SIPs, then shows their estimated value today and reminders for maturity and SIP dates. Everything is saved on the phone.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 112' aria-hidden='true'%3E%3Cpath d='M50 4C25.7 4 6 23.4 6 47.5c0 9 2.6 16 8 24.5C24 87 40 99 50 108c10-9 26-21 36-36 5.4-8.5 8-15.5 8-24.5C94 23.4 74.3 4 50 4z' fill='%2327399a'/%3E%3Ccircle cx='50' cy='47' r='32' fill='%23fff'/%3E%3Ctext x='50' y='64' text-anchor='middle' font-family='Inter,Arial,sans-serif' font-weight='800' font-size='48' fill='%2327399a'%3E%E2%82%B9%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -51,9 +51,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .asof{font-size:13px;color:#cfd7f7}
 main{flex:1;overflow-y:auto;padding:14px 14px 24px;overscroll-behavior:contain}
 .view[hidden]{display:none}
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))}
 .tab{min-height:60px;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;color:var(--mute);cursor:pointer}
-.tab i{display:grid;place-items:center;width:56px;height:30px;border-radius:15px;transition:background .2s}
+.tab i{display:grid;place-items:center;width:52px;height:30px;border-radius:15px;transition:background .2s}
 .tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tab[aria-selected=true]{color:var(--ink)}
 .tab[aria-selected=true] i{background:color-mix(in srgb,var(--debt) 22%,transparent);color:var(--debt)}
@@ -244,7 +244,29 @@ tfoot td{font-weight:800}
   <p class="note">Rules, amounts and dates change often. Checked December 2026 from official and news sources; confirm at the office or portal before you apply. You can also search every scheme on myscheme.gov.in.</p>
  </div>
 </section>
+<style>
+.pfin{display:block;width:100%;height:48px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px;font-size:16px;outline:none}
+.pfin:focus{outline:3px solid var(--debt);outline-offset:1px}
+textarea.pfin{height:auto;min-height:80px;padding:8px 12px;resize:vertical}
+.sg{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:48px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px 12px;margin-top:6px;text-align:left;cursor:pointer;font-size:15px;font-weight:600}
+.sg small{color:var(--mute);font-weight:500;font-size:12px}
+.pfrow{display:grid;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);cursor:pointer;color:inherit;font:inherit}
+.pfrow:first-of-type{border-top:0}
+.pfadd{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border:0;border-radius:14px;background:var(--debt);color:var(--on);font:700 16px Inter,sans-serif;cursor:pointer;margin-bottom:12px}
+.pfqa{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pfsum{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-top:8px}
+.pfup{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.pfup:first-of-type{border-top:0}
+.pfneg{color:var(--eq)}
+.pfdanger{color:var(--eq);border-color:var(--eq)}
+.pferr{color:var(--eq);font-weight:600;font-size:14px;margin:8px 0 0;min-height:1.2em}
+#vport details{margin-top:10px}
+#vport summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
+#vport pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0}
+</style>
+<section class="view" id="vport" hidden></section>
 </main>
+<div class="sheet" id="pfsheet" hidden role="dialog" aria-modal="true" aria-labelledby="pfshn"><div class="shead"><button class="back" id="pfback" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><b id="pfshn">Add holding</b></div><div class="sbody" id="pfbody"></div></div>
 <div class="sheet" id="cpick" hidden role="dialog" aria-modal="true" aria-labelledby="cpn"><div class="shead"><button class="back" id="cback" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><b id="cpn">Choose country</b></div><div class="sbody"><label class="srch" style="margin-bottom:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="cq" type="search" placeholder="Search country or currency" aria-label="Search country"></label><div class="chips" id="cgrp"></div><div id="clist"></div></div></div>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shn"><div class="shead"><button class="back" id="sback" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><b id="shn"></b></div><div class="sbody" id="sbody"></div></div>
 <nav class="tabs" role="tablist" aria-label="Sections">
@@ -252,6 +274,7 @@ tfoot td{font-weight:800}
  <button class="tab" role="tab" data-t="invest" aria-selected="false"><i><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></i>Invest</button>
  <button class="tab" role="tab" data-t="explore" aria-selected="false"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></i>Explore</button>
  <button class="tab" role="tab" data-t="schemes" aria-selected="false"><i><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg></i>Schemes</button>
+ <button class="tab" role="tab" data-t="port" aria-selected="false"><i><svg viewBox="0 0 24 24"><path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path d="M3 7l11-3v3"/><circle cx="17" cy="13.5" r="1"/></svg></i>Portfolio</button>
 </nav>
 </div></div>
 <script>
@@ -316,7 +339,7 @@ const RULES={'80:20':[['Spend','sp',80],['Invest','inv',20]],'70:30':[['Spend','
 const TPL={2:[['Spend','sp'],['Invest','inv']],3:[['Spend','sp'],['Invest','inv'],['Emergency fund','em']],4:[['Needs','sp'],['Invest','inv'],['Emergency fund','em'],['Fun','sp2']]};
 const COL={sp:'var(--spend)',sp2:'var(--spend2)',inv:'var(--debt)',em:'var(--em)'};
 const KEY='fundspot-v1';
-const def=()=>({c:'IN',inc:100000,exp:60000,mode:'start',left:null,rule:'80:20',cn:3,cv:[60,25,15,0],age:28,g:'f',dau:false,risk:'bal',hz:10,tab:'plan',filt:'all',scat:'all',ssub:'all',sfuel:'all',slv:'all',sst:'all',sfit:false,swho:'all'});
+const def=()=>({c:'IN',inc:100000,exp:60000,mode:'start',left:null,rule:'80:20',cn:3,cv:[60,25,15,0],age:28,g:'f',dau:false,risk:'bal',hz:10,tab:'plan',pf:{items:[]},filt:'all',scat:'all',ssub:'all',sfuel:'all',slv:'all',sst:'all',sfit:false,swho:'all'});
 let s=def();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
 const C=()=>D[s.c];
@@ -980,10 +1003,203 @@ function openScheme(id){const x=SCH.find(v=>v.id===id);if(!x)return;
  <div class="card"><h2>Where to go</h2><p style="margin:0 0 10px">${esc(x.where)}</p><a class="golink" href="${x.link}" target="_blank" rel="noopener">Open official site</a><p class="note">${esc(x.link.replace(/^https?:\/\//,'').replace(/\/$/,''))}</p></div>
  <p class="note">Checked December 2026. Confirm current amounts and dates with the office before applying. Never pay an agent to "get" a government scheme: applying is free.</p>`;
  G('sheet').hidden=false;G('sbody').scrollTop=0;G('sback').focus();}
+// ---------- Portfolio (everything stays in this browser, nothing is sent anywhere) ----------
+const PT=[['stock','Stock'],['mf','Mutual fund'],['bond','Bond'],['sav','Scheme or deposit'],['sip','SIP'],['other','Other']];
+const PTN={stock:'Stocks',mf:'Mutual funds',bond:'Bonds',sav:'Schemes and deposits',sip:'SIPs',other:'Other'};
+const KN={eq:['Share market','t-eq'],debt:['Safe side','t-gov'],mix:['Mixed','t-corp']};
+const COMPN={a:'yearly compounding',q:'quarterly compounding',s:'simple interest',p:'interest paid out'};
+const NIFTY=[['HDFCBANK','HDFC Bank'],['ICICIBANK','ICICI Bank'],['SBIN','State Bank of India'],['AXISBANK','Axis Bank'],['KOTAKBANK','Kotak Mahindra Bank'],['BAJFINANCE','Bajaj Finance'],['BAJAJFINSV','Bajaj Finserv'],['HDFCLIFE','HDFC Life'],['SBILIFE','SBI Life'],['SHRIRAMFIN','Shriram Finance'],['JIOFIN','Jio Financial'],['BSE','BSE Ltd'],['BAJAJ-AUTO','Bajaj Auto'],['EICHERMOT','Eicher Motors'],['M&M','Mahindra & Mahindra'],['MARUTI','Maruti Suzuki'],['TMPV','Tata Motors Passenger Vehicles'],['APOLLOHOSP','Apollo Hospitals'],['CIPLA','Cipla'],['DRREDDY',"Dr Reddy's Labs"],['MAXHEALTH','Max Healthcare'],['SUNPHARMA','Sun Pharma'],['HCLTECH','HCL Tech'],['INFY','Infosys'],['TCS','TCS'],['TECHM','Tech Mahindra'],['HINDUNILVR','Hindustan Unilever'],['ITC','ITC'],['NESTLEIND','Nestle India'],['TATACONSUM','Tata Consumer'],['ADANIENT','Adani Enterprises'],['HINDALCO','Hindalco'],['JSWSTEEL','JSW Steel'],['TATASTEEL','Tata Steel'],['COALINDIA','Coal India'],['ONGC','ONGC'],['RELIANCE','Reliance Industries'],['NTPC','NTPC'],['POWERGRID','Power Grid'],['ASIANPAINT','Asian Paints'],['TITAN','Titan'],['ETERNAL','Eternal'],['TRENT','Trent'],['GRASIM','Grasim'],['ULTRACEMCO','UltraTech Cement'],['ADANIPORTS','Adani Ports'],['INDIGO','IndiGo'],['BEL','Bharat Electronics'],['LT','Larsen & Toubro'],['BHARTIARTL','Bharti Airtel']];
+const USST=[['AAPL','Apple'],['MSFT','Microsoft'],['NVDA','NVIDIA'],['AMZN','Amazon'],['GOOGL','Alphabet'],['META','Meta Platforms'],['TSLA','Tesla'],['BRK.B','Berkshire Hathaway'],['JPM','JPMorgan Chase'],['V','Visa'],['WMT','Walmart'],['XOM','Exxon Mobil'],['JNJ','Johnson & Johnson'],['COST','Costco'],['VOO','Vanguard S&P 500 ETF'],['VTI','Vanguard Total Stock Market ETF'],['SPY','SPDR S&P 500 ETF'],['QQQ','Invesco QQQ ETF'],['BND','Vanguard Total Bond Market ETF'],['VXUS','Vanguard Total International Stock ETF']];
+const FMT={};
+const fmc=(v,cur,loc)=>{const k=cur+loc;let z=FMT[k];if(!z){try{z=FMT[k]=new Intl.NumberFormat(loc,{style:'currency',currency:cur,maximumFractionDigits:0});}catch(e){z=FMT[k]={format:x=>cur+' '+x};}}return z.format(Math.round(v||0));};
+const sgn=(v,cur,loc)=>(Math.round(v||0)<0?'-':'+')+fmc(Math.abs(v),cur,loc);
+const pad2=n=>String(n).padStart(2,'0');
+const isoD=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+const pdt=t=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(t||'');if(!m)return null;const d=new Date(+m[1],+m[2]-1,+m[3]);return isNaN(d)?null:d;};
+const day0=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate());};
+const dd=(a,b)=>Math.round((b-a)/864e5);
+const addM=(d,k)=>{const x=new Date(d.getFullYear(),d.getMonth()+k,1),last=new Date(x.getFullYear(),x.getMonth()+1,0).getDate();x.setDate(Math.min(d.getDate(),last));return x;};
+const fdt=d=>d.toLocaleDateString(C().loc,{day:'numeric',month:'short',year:'numeric'});
+const PF=()=>s.pf;
+const num=(x,mx)=>{x=parseFloat(x);return isFinite(x)&&x>0?Math.min(x,mx||1e12):0;};
+function norm(it){
+ const T=PT.map(a=>a[0]);if(!it||!T.includes(it.type))return null;
+ const o={id:String(it.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6)).replace(/[^a-z0-9]/gi,'').slice(0,24),type:it.type,name:String(it.name||'').trim().slice(0,80),ref:String(it.ref||'').replace(/[^a-z0-9]/gi,'').slice(0,20),code:String(it.code||'').replace(/\D/g,'').slice(0,10),sym:String(it.sym||'').slice(0,20),
+  kind:['eq','debt','mix'].includes(it.kind)?it.kind:'mix',qty:num(it.qty,1e9),buy:num(it.buy,1e9),price:num(it.price,1e9),pdate:pdt(it.pdate)?it.pdate:'',amt:num(it.amt),date:pdt(it.date)?it.date:'',end:pdt(it.end)?it.end:'',
+  rate:Math.min(60,Math.max(0,parseFloat(it.rate)||0)),comp:['a','q','s','p'].includes(it.comp)?it.comp:'a',term:Math.min(60,Math.max(0,parseFloat(it.term)||0)),cv:num(it.cv),cur:/^[A-Z]{3}$/.test(it.cur)?it.cur:C().cur,loc:String(it.loc||C().loc).replace(/[^A-Za-z-]/g,'').slice(0,10)||'en',pts:+it.pts||0};
+ if(o.type==='stock')o.kind='eq';if(o.type==='bond'||o.type==='sav')o.kind='debt';
+ if(!o.name)return null;
+ if(o.type==='stock'||o.type==='mf'){if(!o.qty||!o.buy)return null;}else if(!o.amt)return null;
+ return o;
+}
+if(!s.pf||!Array.isArray(s.pf.items))s.pf={items:[]};
+s.pf.items=s.pf.items.map(norm).filter(Boolean).slice(0,300);
+const grow=(a,r,comp,days)=>{const t=Math.max(0,days)/365;if(comp==='q')return a*Math.pow(1+r/400,4*t);if(comp==='s')return a*(1+r/100*t);if(comp==='p')return a;return a*Math.pow(1+r/100,t);};
+function pfVal(it,at){
+ const st=pdt(it.date)||at;let inv=0,v=0,est=false;
+ if(it.type==='stock'||it.type==='mf'){inv=it.qty*it.buy;v=it.qty*(it.price>0?it.price:it.buy);}
+ else if(it.type==='sip'){est=true;const en=pdt(it.end);for(let k=0;k<720;k++){const d=addM(st,k);if(d>at||(en&&d>en))break;inv+=it.amt;v+=grow(it.amt,it.rate,'a',dd(d,at));}}
+ else if(it.type==='bond'||it.type==='sav'){est=true;inv=it.amt;let age=dd(st,at);if(it.term>0)age=Math.min(age,Math.round(it.term*365));v=age<=0?it.amt:grow(it.amt,it.rate,it.comp,age);}
+ else{inv=it.amt;v=it.amt;}
+ if(it.cv>0&&it.type!=='stock'&&it.type!=='mf'){v=it.cv;est=false;}
+ return{inv,v,est};
+}
+const compOf=id=>({ppf:'a',ssy:'a',nsc:'a',kvp:'a',fd:'q',td:'q',cd:'q',dep:'q',hysa:'q',scss:'p',mis:'p',gsec:'p'}[id]||'a');
+const termOf=x=>{if(x.t!=='gov'&&x.t!=='bank')return 0;const m=/^(\d+) years?(?: \(| from|$)/.exec(x.lock||'');return m?+m[1]:0;};
+let ed=null,sgl=[],ols=[],olq='',olt=0;
+const blank=()=>({type:'stock',name:'',ref:'',code:'',sym:'',kind:'eq',qty:'',buy:'',price:'',amt:'',date:isoD(day0()),end:'',rate:'',comp:'a',term:'',cv:'',cur:C().cur,loc:C().loc,pdate:'',pts:0});
+function sugg(q){
+ const t=ed.type,ql=q.trim().toLowerCase(),c=C(),out=[];const has=n=>!ql||n.toLowerCase().includes(ql);
+ const fromList=x=>({name:x.n,ref:x.id,rate:x.r,kind:x.k==='eq'?'eq':'debt',comp:compOf(x.id),term:termOf(x),sub:x.r+'% a year'+(x.about?' (about)':'')});
+ if(t==='stock'){if(!ql)return [];(s.c==='IN'?NIFTY:s.c==='US'?USST:[]).forEach(([sy,n])=>{if(has(sy)||has(n))out.push({name:n,sym:sy,kind:'eq',sub:sy});});}
+ else if(t==='mf'){if(!ql)return [];c.list.filter(x=>x.k==='eq').forEach(x=>{if(has(x.n))out.push(fromList(x));});if(has(c.em.n))out.push({name:c.em.n,kind:'debt',rate:c.em.r,sub:'Emergency fund option'});}
+ else if(t==='sip'){c.list.forEach(x=>{if(has(x.n))out.push(fromList(x));});}
+ else if(t==='bond'){c.list.filter(x=>x.t==='corp'||/bond|sukuk|treasur|gilt|note|bill/i.test(x.n)).forEach(x=>{if(has(x.n))out.push(fromList(x));});}
+ else if(t==='sav'){c.list.filter(x=>x.t==='gov'||x.t==='bank').forEach(x=>{if(has(x.n))out.push(fromList(x));});}
+ return out.slice(0,8);
+}
+function drawSg(){
+ const el=G('pf-sg'),qi=G('pf-q');if(!el||!qi)return;const q=qi.value.trim();
+ sgl=[...sugg(q),...(olq===q?ols:[])].slice(0,12);
+ el.innerHTML=sgl.map((x,i)=>`<button class="sg" data-sg="${i}"><span>${esc(x.name)}${x.sym?` <small>${esc(x.sym)}</small>`:''}</span><small>${esc(x.sub||'')}</small></button>`).join('')+(q&&sgl.length?`<p class="note">Not in the list? Keep your own name and fill in the details below.</p>`:'');
+}
+async function mfSearch(q){
+ if(s.c!=='IN'||q.length<3||typeof fetch!=='function'||!(ed.type==='mf'||ed.type==='sip'))return;
+ olq=q;
+ try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),6000);const r=await fetch('https://api.mfapi.in/mf/search?q='+encodeURIComponent(q),{signal:ac.signal});clearTimeout(to);if(!r.ok)return;const j=await r.json();if(olq!==q)return;
+  ols=(Array.isArray(j)?j:[]).slice(0,8).map(x=>{const n=String(x.schemeName||'').slice(0,80);return{name:n,code:String(x.schemeCode||''),kind:/liquid|debt|gilt|bond|overnight|money market|duration|income/i.test(n)?'debt':'eq',sub:'Live fund search'};}).filter(x=>x.name&&x.code);drawSg();}catch(e){}
+}
+const fl=(id,lab,val,extra,type)=>{type=type||'number';return`<label style="display:block"><span class="lbl">${lab}</span><input class="pfin" id="${id}" type="${type}" ${type==='number'?'inputmode="decimal" step="any" min="0"':''} value="${val===''||val==null||val===0?'':esc(val)}" ${extra||''}></label>`;};
+function pfForm(){
+ const e=ed,t=e.type,sy=C().sym.length>2?C().sym+' ':C().sym;
+ const ph={stock:'Search a stock, for example Infosys',mf:'Search a fund, for example Nifty 50 index',bond:'Search a bond or type its name',sav:'Search PPF, NSC, post office or FD',sip:'Search the fund or scheme you pay into',other:'For example gold, property or crypto'}[t];
+ let h=`<span class="lbl">What is it?</span><div class="chips" id="pf-types">${PT.map(([k,l])=>`<button class="chip" data-pt="${k}" aria-pressed="${t===k}">${l}</button>`).join('')}</div>`;
+ h+=`<label class="mt" style="display:block"><span class="lbl">Name</span><input class="pfin" id="pf-q" type="text" maxlength="80" autocomplete="off" value="${esc(e.name)}" placeholder="${esc(ph)}"></label><div id="pf-sg"></div><div class="two mt">`;
+ if(t==='stock'||t==='mf')h+=fl('pf-qty','Units or shares',e.qty,'')+fl('pf-buy','Buy price per unit ('+sy.trim()+')',e.buy,'')+fl('pf-price',"Today's price (optional)",e.price,'')+fl('pf-date','Buy date',e.date,'','date');
+ else if(t==='bond'||t==='sav')h+=fl('pf-amt','Amount put in ('+sy.trim()+')',e.amt,'')+fl('pf-date','Start date',e.date,'','date')+fl('pf-rate','Interest % a year',e.rate,'')+`<label style="display:block"><span class="lbl">Interest is</span><select class="sel" id="pf-comp">${Object.entries({a:'Yearly',q:'Quarterly',s:'Simple',p:'Paid out'}).map(([k,l])=>`<option value="${k}"${e.comp===k?' selected':''}>${l}</option>`).join('')}</select></label>`+fl('pf-term','Term in years (optional)',e.term,'');
+ else if(t==='sip')h+=fl('pf-amt','Monthly amount ('+sy.trim()+')',e.amt,'')+fl('pf-date','First instalment',e.date,'','date')+fl('pf-rate','Expected return % a year',e.rate,'')+fl('pf-end','Last instalment (optional)',e.end,'','date')+fl('pf-cv','Value today (optional)',e.cv,'');
+ else h+=fl('pf-amt','Amount put in ('+sy.trim()+')',e.amt,'')+fl('pf-date','Date (optional)',e.date,'','date')+fl('pf-cv','Value today (optional)',e.cv,'');
+ h+=`</div>`;
+ if(t==='mf'||t==='sip'||t==='other')h+=`<span class="lbl mt">Is this mostly</span><div class="seg" id="pf-kind" role="group" aria-label="Kind of money"><button data-kd="eq" aria-pressed="${e.kind==='eq'}">Share market</button><button data-kd="debt" aria-pressed="${e.kind==='debt'}">Safe side</button><button data-kd="mix" aria-pressed="${e.kind==='mix'}">Mixed</button></div>`;
+ h+=`<p class="note">${t==='sip'?'SIP value is an estimate at the return you enter. It is not a live price. Type your real value in "Value today" to replace it. ':t==='bond'||t==='sav'?'Value grows by the rate you enter. Check your passbook or statement for the exact figure. ':t==='mf'||t==='stock'?'Price and value use what you type. Add today\'s price to keep the value current. ':''}Amounts are in ${esc(C().cur)}.</p><div class="pferr" id="pf-err" role="alert"></div><button class="golink" id="pf-save" style="border:0;width:100%;cursor:pointer;font-size:16px">Save</button>`;
+ if(!e.isNew)h+=`<button class="chip pfdanger mt" id="pf-del" style="width:100%">Delete this holding</button>`;
+ G('pfbody').innerHTML=h;drawSg();
+}
+function readForm(){
+ const g=id=>{const x=G(id);return x?x.value:undefined;};
+ const q=g('pf-q');if(q!==undefined)ed.name=q;
+ ['qty','buy','price','amt','rate','term','cv','date','end'].forEach(k=>{const v=g('pf-'+k);if(v!==undefined)ed[k]=v;});
+ const c=g('pf-comp');if(c!==undefined)ed.comp=c;
+}
+function openPF(id,type){
+ const it=id&&PF().items.find(x=>x.id===id);
+ ed=it?Object.assign({},it):blank();ed.isNew=!it;if(!it&&type){ed.type=type;ed.kind={stock:'eq',mf:'eq',bond:'debt',sav:'debt',sip:'eq',other:'mix'}[type];}
+ ols=[];olq='';G('pfshn').textContent=it?'Edit holding':'Add holding';pfForm();G('pfsheet').hidden=false;G('pfbody').scrollTop=0;G('pfback').focus();
+}
+function closePF(){G('pfsheet').hidden=true;}
+function pfSave(){
+ readForm();const e=ed,err=m=>{G('pf-err').textContent=m;};
+ if(!String(e.name).trim())return err('Add a name first.');
+ if((e.type==='stock'||e.type==='mf')&&(!num(e.qty)||!num(e.buy)))return err('Add the number of units and the buy price.');
+ if(e.type!=='stock'&&e.type!=='mf'&&!num(e.amt))return err('Add the amount.');
+ const o=norm(Object.assign({},e));if(!o)return err('Some details are missing.');
+ const old=PF().items.find(x=>x.id===o.id);
+ if(o.price>0&&(!old||old.price!==o.price)){o.pdate=isoD(day0());}
+ if(o.code&&(!old||old.code!==o.code))o.pts=0;
+ if(old)PF().items[PF().items.indexOf(old)]=o;else PF().items.push(o);
+ if(PF().items.length>300)PF().items.length=300;
+ save();closePF();renderPort();
+}
+const navTry=new Set();let navBusy=false;
+async function refreshNav(){
+ if(navBusy||typeof fetch!=='function')return;navBusy=true;let ch=false;
+ try{for(const it of PF().items){if(!it.code||navTry.has(it.id)||Date.now()-it.pts<216e5)continue;navTry.add(it.id);
+  try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),6000);const r=await fetch('https://api.mfapi.in/mf/'+it.code+'/latest',{signal:ac.signal});clearTimeout(to);if(!r.ok)continue;const j=await r.json();const d=j&&j.data&&j.data[0],nav=d&&parseFloat(d.nav);
+   if(nav>0){it.price=nav;const m=/^(\d{2})-(\d{2})-(\d{4})$/.exec(d.date||'');it.pdate=m?`${m[3]}-${m[2]}-${m[1]}`:isoD(day0());it.pts=Date.now();ch=true;}}catch(e){}}
+ }finally{navBusy=false;}
+ if(ch){save();const a=document.activeElement;if(s.tab==='port'&&G('pfsheet').hidden&&!(a&&a.tagName==='TEXTAREA'))renderPort();}
+}
+function pfSummary(rows,eqPct){
+ const T=rows.reduce((a,r)=>a+r.v,0),by={};rows.forEach(r=>{by[r.it.kind]=(by[r.it.kind]||0)+r.v;});
+ const band=v=>{const p=T>0?Math.round(v/T*100):0,lo=Math.min(90,Math.floor(p/10)*10);return lo+'-'+(lo+10)+'%';};
+ const cnt={};rows.forEach(r=>{cnt[r.it.type]=(cnt[r.it.type]||0)+1;});
+ const ab=s.age<25?'18-24':s.age<35?'25-34':s.age<45?'35-44':s.age<55?'45-54':s.age<65?'55-64':'65+';
+ return{country:s.c,age_band:ab,risk_style:s.risk,share_market_band:band(by.eq||0),safe_side_band:band(by.debt||0),holdings_by_type:cnt};
+}
+function renderPort(){
+ const c=C(),at=day0(),yd=new Date(at.getFullYear(),at.getMonth(),at.getDate()-1);
+ const pf=PF(),mine=pf.items.filter(it=>it.cur===c.cur),other=pf.items.length-mine.length;
+ const F=v=>fmc(v,c.cur,c.loc),SG=v=>sgn(v,c.cur,c.loc),N4=v=>new Intl.NumberFormat(c.loc,{maximumFractionDigits:4}).format(v);
+ const rows=mine.map(it=>{const a=pfVal(it,at),b=pfVal(it,yd);return{it,inv:a.inv,v:a.v,est:a.est,dg:a.est?(a.v-b.v)-(a.inv-b.inv):0};});
+ const T=rows.reduce((a,r)=>({inv:a.inv+r.inv,v:a.v+r.v,dg:a.dg+r.dg}),{inv:0,v:0,dg:0});
+ let h=`<h1 class="ttl">My portfolio</h1><p class="sub">Add what you own. FundSpot shows what it is worth today. Saved on this phone only.</p>`;
+ if(!rows.length){
+  h+=`<div class="card"><h2>Start with one holding</h2><p class="note" style="margin-top:0">Pick the kind you own. Search fills in the name and the current rate for you.</p><div class="pfqa">${PT.map(([k,l])=>`<button class="chip" data-addt="${k}">${l}</button>`).join('')}</div></div>`;
+ }else{
+  const gain=T.v-T.inv,pct=T.inv>0?(gain/T.inv*100):0;
+  h+=`<div class="card hero"><span class="lbl">Worth today (estimate)</span><div class="big num">${F(T.v)}</div><p>You put in <b class="num">${F(T.inv)}</b>. ${gain>=0?'Gain':'Loss'} <b class="num">${SG(gain)}</b> (${pct.toFixed(1)}%).</p>${Math.abs(T.dg)>=1?`<p style="margin-top:6px">Today: <b class="num">${SG(T.dg)}</b> from interest and growth on your schemes and SIPs.</p>`:''}</div>`;
+  h+=`<button class="pfadd" id="pf-add">+ Add a holding</button>`;
+  const by={eq:0,debt:0,mix:0};rows.forEach(r=>{by[r.it.kind]+=r.v;});
+  const pc=k=>T.v>0?Math.round(by[k]/T.v*100):0,pp=calc();
+  const msgs=[];
+  if(T.v>0){const d=pc('eq')-pp.eqP;msgs.push(`Share market is ${pc('eq')}% of your money. The Plan tab suggests about ${pp.eqP}% for your age and risk setting.`+(d>=15?' You hold more than that, so a market fall would hurt more.':d<=-15?' You hold less than that, so your money may grow more slowly.':''));}
+  const top=rows.slice().sort((a,b)=>b.v-a.v)[0];if(rows.length>=3&&top&&T.v>0&&top.v/T.v>0.4)msgs.push(`${top.it.name} is ${Math.round(top.v/T.v*100)}% of your portfolio. Spreading out lowers the damage if one holding falls.`);
+  const np=rows.filter(r=>(r.it.type==='stock'||r.it.type==='mf')&&!(r.it.price>0)).length;if(np)msgs.push(`${np} ${np===1?'holding has':'holdings have'} no price yet, so ${np===1?'it is':'they are'} shown at the buy price. Open ${np===1?'it':'each'} and add today's price.`);
+  rows.forEach(r=>{const it=r.it;if(it.type!=='sav'||!it.ref)return;const x=c.list.find(v=>v.id===it.ref);if(x&&Math.abs(x.r-it.rate)>=0.05)msgs.push(`${it.name}: new deposits now earn ${x.r}%. Yours is entered as ${it.rate}%.`);});
+  h+=`<div class="card"><h2>Your mix</h2><div class="mixbar">${['eq','debt','mix'].filter(k=>by[k]>0).map(k=>`<span style="width:${by[k]/T.v*100}%;background:${k==='eq'?'var(--eq)':k==='debt'?'var(--debt)':'var(--spend2)'}">${pc(k)>=15?KN[k][0]+' '+pc(k)+'%':''}</span>`).join('')}</div>${msgs.map(m=>`<p class="note">${esc(m)}</p>`).join('')}</div>`;
+  const up=[];
+  rows.forEach(r=>{const it=r.it,st=pdt(it.date);if(!st)return;
+   if(it.type==='sip'){const en=pdt(it.end);for(let k=0;k<720;k++){const d=addM(st,k);if(en&&d>en)break;if(d>=at){up.push({d,t:`SIP ${F(it.amt)}`,n:it.name});break;}}}
+   else if((it.type==='bond'||it.type==='sav')&&it.term>0){const m=addM(st,Math.round(it.term*12));const dl=dd(at,m);if(dl>=-30&&dl<=120)up.push({d:m,t:dl<0?'Matured':'Matures',n:it.name,m:1});}});
+  up.sort((a,b)=>a.d-b.d);
+  if(up.length)h+=`<div class="card"><h2>Coming up</h2>${up.slice(0,6).map(u=>{const dl=dd(at,u.d);return`<div class="pfup"><span><b>${esc(u.t)}</b> · ${esc(u.n)}</span><span class="num">${esc(fdt(u.d))}</span><span class="meta">${dl===0?'Today':dl>0?'In '+dl+' days':Math.abs(dl)+' days ago'}</span></div>`;}).join('')}</div>`;
+  const det=r=>{const it=r.it,st=pdt(it.date);
+   if(it.type==='stock'||it.type==='mf')return`${N4(it.qty)} units at ${F(it.buy)}`+(it.price>0?` · price ${F(it.price)}${it.pdate&&pdt(it.pdate)?' on '+fdt(pdt(it.pdate)):''}`:'');
+   if(it.type==='sip')return`${F(it.amt)} a month since ${st?fdt(st):'start'}`+(it.cv>0?' · value as you entered':it.rate?` · estimate at ${it.rate}% a year`:'');
+   if(it.type==='bond'||it.type==='sav'){const m=st&&it.term>0?addM(st,Math.round(it.term*12)):null;return`${F(it.amt)} at ${it.rate}% a year, ${COMPN[it.comp]}`+(m?` · ${m<at?'matured':'matures'} ${fdt(m)}`:'');}
+   return`${F(it.amt)} put in`+(it.cv>0?' · value as you entered':'');};
+  PT.forEach(([k])=>{const rs=rows.filter(r=>r.it.type===k);if(!rs.length)return;const sum=rs.reduce((a,r)=>a+r.v,0);
+   h+=`<div class="card grp"><h2>${PTN[k]} · ${F(sum)}</h2>${rs.map(r=>{const it=r.it,g=r.v-r.inv,p=r.inv>0?g/r.inv*100:0,kn=KN[it.kind];
+    return`<button class="inst pfrow" data-pid="${esc(it.id)}"><div><h3>${esc(it.name)}${it.sym?` <span class="meta">${esc(it.sym)}</span>`:''}</h3><span class="tag ${kn[1]}">${kn[0]}</span>${r.est?'<span class="tag t-corp">Estimate</span>':''}${(k==='stock'||k==='mf')&&!(it.price>0)?'<span class="tag t-bank">Add today\'s price</span>':''}<div class="meta">${esc(det(r))}</div></div><div class="r"><div class="amt num">${F(r.v)}</div><div class="meta num ${g<0?'pfneg':''}">${SG(g)} (${p.toFixed(1)}%)</div></div></button>`;}).join('')}</div>`;});
+  if(other>0)h+=`<p class="note">${other} ${other===1?'holding is':'holdings are'} saved in another currency. Switch country at the top to see ${other===1?'it':'them'}.</p>`;
+  const sm=pfSummary(rows);
+  h+=`<div class="card"><h2>Your data</h2><p class="note" style="margin-top:0">Everything here is stored only in this app on your phone. Nothing is sent to FundSpot or anyone else. FundSpot never asks for your PAN, bank login, password or OTP.</p>
+  <details><summary>What an anonymous summary would look like</summary><p class="note" style="margin-top:0">This is the most that could ever be shared about you: ranges only, with no names, amounts or contact details. Nothing is shared today. If sharing is ever added, a separate screen will ask your permission first.</p><pre>${esc(JSON.stringify(sm,null,1))}</pre></details>
+  <details><summary>Backup and restore</summary><p class="note" style="margin-top:0">Copy your backup and keep it somewhere safe, for example in a note to yourself. Paste it here to restore on a new phone.</p><div class="pfqa"><button class="chip" id="pf-copy">Copy backup</button><button class="chip" id="pf-rest">Restore from pasted text</button></div><textarea class="pfin mt" id="pf-bk" aria-label="Backup text" placeholder="Backup text appears here. Paste a backup here to restore."></textarea><p class="note" id="pf-bkm" role="status"></p></details>
+  <button class="chip pfdanger mt" id="pf-wipe">Delete all my portfolio data</button></div>`;
+ }
+ h+=`<p class="note">Values are estimates from the details you enter and from today's date. They are not statements from your bank, broker or post office. Not financial advice.</p>`;
+ G('vport').innerHTML=h;
+ refreshNav();
+}
+G('vport').addEventListener('click',e=>{
+ const t=e.target;let b;
+ if((b=t.closest('[data-pid]'))){openPF(b.dataset.pid);return;}
+ if((b=t.closest('[data-addt]'))){openPF(null,b.dataset.addt);return;}
+ if(t.closest('#pf-add')){openPF(null);return;}
+ if(t.closest('#pf-copy')){const txt=JSON.stringify({v:1,items:PF().items}),ta=G('pf-bk'),m=G('pf-bkm');ta.value=txt;ta.select();
+  let ok=false;try{ok=!!(navigator.clipboard&&navigator.clipboard.writeText);if(ok)navigator.clipboard.writeText(txt).then(()=>{m.textContent='Copied. Keep it somewhere safe.';},()=>{m.textContent='Could not copy. The text is selected, so copy it by hand.';});}catch(x){ok=false;}
+  if(!ok)m.textContent='The text is selected. Copy it by hand and keep it somewhere safe.';return;}
+ if(t.closest('#pf-rest')){const m=G('pf-bkm');try{const j=JSON.parse(G('pf-bk').value||'');const arr=(j&&Array.isArray(j.items)?j.items:[]).map(norm).filter(Boolean).slice(0,300);if(!arr.length){m.textContent='No holdings found in that text.';return;}PF().items=arr;save();renderPort();const m2=G('pf-bkm');if(m2)m2.textContent='Restored '+arr.length+' holdings.';}catch(x){m.textContent='That text is not a FundSpot backup.';}return;}
+ if((b=t.closest('#pf-wipe'))){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Tap again to delete everything';return;}PF().items=[];save();renderPort();return;}
+});
+G('pfback').addEventListener('click',closePF);
+G('pfbody').addEventListener('click',e=>{
+ const t=e.target;let b;
+ if((b=t.closest('[data-pt]'))){readForm();const ty=b.dataset.pt;if(ty!==ed.type){ed.type=ty;ed.ref='';ed.code='';ed.sym='';ed.kind={stock:'eq',mf:'eq',bond:'debt',sav:'debt',sip:'eq',other:'mix'}[ty];ols=[];olq='';pfForm();}return;}
+ if((b=t.closest('[data-kd]'))){readForm();ed.kind=b.dataset.kd;pfForm();return;}
+ if((b=t.closest('[data-sg]'))){readForm();const x=sgl[+b.dataset.sg];if(!x)return;ed.name=x.name;ed.ref=x.ref||'';ed.code=x.code||'';ed.sym=x.sym||'';if(x.rate!=null)ed.rate=x.rate;if(x.comp)ed.comp=x.comp;if(x.term)ed.term=x.term;if(x.kind&&(ed.type==='mf'||ed.type==='sip'))ed.kind=x.kind;ols=[];olq='';pfForm();const nx=G(ed.type==='stock'||ed.type==='mf'?'pf-qty':'pf-amt');if(nx)nx.focus();return;}
+ if(t.closest('#pf-save')){pfSave();return;}
+ if((b=t.closest('#pf-del'))){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Tap again to delete';return;}PF().items=PF().items.filter(x=>x.id!==ed.id);save();closePF();renderPort();return;}
+});
+G('pfbody').addEventListener('input',e=>{
+ if(e.target.id!=='pf-q')return;ed.name=e.target.value;ed.ref='';ed.code='';drawSg();
+ clearTimeout(olt);const q=e.target.value.trim();olt=setTimeout(()=>mfSearch(q),400);
+});
 function show(){
- ['plan','invest','explore','schemes'].forEach(t=>{G('v'+t).hidden=s.tab!==t;});
+ ['plan','invest','explore','schemes','port'].forEach(t=>{G('v'+t).hidden=s.tab!==t;});
  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===s.tab)));
- if(s.tab==='plan')renderPlan();if(s.tab==='invest')renderInvest();if(s.tab==='explore')renderExplore();if(s.tab==='schemes')renderSchemes();
+ if(s.tab==='plan')renderPlan();if(s.tab==='invest')renderInvest();if(s.tab==='explore')renderExplore();if(s.tab==='schemes')renderSchemes();if(s.tab==='port')renderPort();
 }
 const upd=()=>{save();show();};
 const FLAG={IN:'🇮🇳',AE:'🇦🇪',SA:'🇸🇦',OM:'🇴🇲',QA:'🇶🇦',KW:'🇰🇼',BH:'🇧🇭',US:'🇺🇸',CA:'🇨🇦',UK:'🇬🇧',DE:'🇩🇪',AU:'🇦🇺',SG:'🇸🇬',IE:'🇮🇪',NZ:'🇳🇿'};
@@ -1011,7 +1227,7 @@ G('age').addEventListener('input',e=>{s.age=+e.target.value;upd();});
 G('dau').addEventListener('change',e=>{s.dau=e.target.checked;upd();});
 G('hz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;s.hz=+b.dataset.h;upd();});
 G('vexplore').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;s.filt=b.dataset.f;upd();});
-document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;s.tab=b.dataset.t;G('sheet').hidden=true;G('main').scrollTop=0;upd();});
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;s.tab=b.dataset.t;G('sheet').hidden=true;G('pfsheet').hidden=true;G('main').scrollTop=0;upd();});
 G('scat').addEventListener('click',e=>{const b=e.target.closest('[data-sc]');if(!b)return;s.scat=b.dataset.sc;s.ssub='all';s.sfuel='all';save();renderSchemes();});
 G('ssub').addEventListener('click',e=>{const b=e.target.closest('[data-ss]');if(!b)return;s.ssub=b.dataset.ss;save();renderSchemes();});
 G('swho').addEventListener('click',e=>{const b=e.target.closest('[data-sw]');if(!b)return;s.swho=b.dataset.sw;save();renderSchemes();});
@@ -1022,7 +1238,7 @@ G('sfit').addEventListener('change',e=>{s.sfit=e.target.checked;save();renderSch
 G('sq').addEventListener('input',()=>renderSchemes());
 G('slist').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)openScheme(b.dataset.id);});
 G('sback').addEventListener('click',()=>{G('sheet').hidden=true;});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){G('sheet').hidden=true;G('cpick').hidden=true;}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){G('sheet').hidden=true;G('pfsheet').hidden=true;G('cpick').hidden=true;}});
 syncInputs();if(s.rule==='custom')renderSliders();show();
 }
 </script>

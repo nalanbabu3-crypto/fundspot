@@ -1,6 +1,6 @@
 # FundSpot
 
-Personal finance planner: how much to invest each month, where to put it, and the government schemes you can use. Covers India, the six Gulf countries, and the US, Canada, UK, Germany, Australia, Singapore, Ireland and New Zealand.
+Personal finance planner: how much to invest each month, where to put it, the government schemes you can use, and a Portfolio tab to track what you own (saved on the phone only). Covers India, the six Gulf countries, and the US, Canada, UK, Germany, Australia, Singapore, Ireland and New Zealand.
 
 ## How updates reach the phone
 
