@@ -254,7 +254,7 @@ textarea.pfin{height:auto;min-height:80px;padding:8px 12px;resize:vertical}
 .pfrow:first-of-type{border-top:0}
 .pfadd{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border:0;border-radius:14px;background:var(--debt);color:var(--on);font:700 16px Inter,sans-serif;cursor:pointer;margin-bottom:12px}
 .pfqa{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.pfsum{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-top:8px}
+.pfsum{display:flex;justify-content:space-between;gap:12px;font-size:13px;margin-top:8px;flex-wrap:wrap}
 .pfup{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
 .pfup:first-of-type{border-top:0}
 .pfneg{color:var(--eq)}
@@ -1035,9 +1035,25 @@ function norm(it){
 if(!s.pf||!Array.isArray(s.pf.items))s.pf={items:[]};
 s.pf.items=s.pf.items.map(norm).filter(Boolean).slice(0,300);
 const grow=(a,r,comp,days)=>{const t=Math.max(0,days)/365;if(comp==='q')return a*Math.pow(1+r/400,4*t);if(comp==='s')return a*(1+r/100*t);if(comp==='p')return a;return a*Math.pow(1+r/100,t);};
+const PXURLS=['prices.json','https://nalanbabu3-crypto.github.io/fundspot/prices.json'];
+let PX=null,PXERR=false,PXP=null;const HIST={},HP={};
+const fsafe=sym=>String(sym).replace(/[^A-Za-z0-9_-]/g,'_');
+async function getJSON(urls){for(const u of urls){try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),8000);const r=await fetch(u+(u.indexOf('?')<0?'?':'&')+'v='+Math.floor(Date.now()/36e5),{signal:ac.signal});clearTimeout(to);if(r.ok)return await r.json();}catch(e){}}return null;}
+function loadPx(){if(!PXP)PXP=getJSON(PXURLS).then(j=>{if(j&&j.p)PX=j;else PXERR=true;return PX;});return PXP;}
+function loadHist(sym){if(!HP[sym])HP[sym]=getJSON(['hist/'+fsafe(sym)+'.json','https://nalanbabu3-crypto.github.io/fundspot/hist/'+fsafe(sym)+'.json']).then(j=>{HIST[sym]=j&&Array.isArray(j.d)&&j.d.length?j:null;return HIST[sym];});return HP[sym];}
+const eday=d=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+function histPx(sym,at){const h=HIST[sym];if(!h)return null;const k=eday(at);let lo=0,hi=h.d.length-1,r=-1;while(lo<=hi){const m=(lo+hi)>>1;if(h.d[m]<=k){r=m;lo=m+1;}else hi=m-1;}return r<0?null:h.c[r];}
+const livePx=sym=>(sym&&PX&&PX.p&&PX.p[sym])||null;
 function pfVal(it,at){
  const st=pdt(it.date)||at;let inv=0,v=0,est=false;
- if(it.type==='stock'||it.type==='mf'){inv=it.qty*it.buy;v=it.qty*(it.price>0?it.price:it.buy);}
+ if(it.type==='stock'||it.type==='mf'){
+  if(st>at){inv=0;v=0;}
+  else{inv=it.qty*it.buy;let p;
+   if(it.type==='stock'&&at>=day0()){const L=livePx(it.sym);p=L?L[0]:(it.price>0?it.price:it.buy);}
+   else if(it.type==='stock')p=(it.sym&&histPx(it.sym,at))||it.buy;
+   else p=it.price>0?it.price:it.buy;
+   v=it.qty*p;}
+ }
  else if(it.type==='sip'){est=true;const en=pdt(it.end);for(let k=0;k<720;k++){const d=addM(st,k);if(d>at||(en&&d>en))break;inv+=it.amt;v+=grow(it.amt,it.rate,'a',dd(d,at));}}
  else if(it.type==='bond'||it.type==='sav'){est=true;inv=it.amt;let age=dd(st,at);if(it.term>0)age=Math.min(age,Math.round(it.term*365));v=age<=0?it.amt:grow(it.amt,it.rate,it.comp,age);}
  else{inv=it.amt;v=it.amt;}
@@ -1051,12 +1067,13 @@ const blank=()=>({type:'stock',name:'',ref:'',code:'',sym:'',kind:'eq',qty:'',bu
 function sugg(q){
  const t=ed.type,ql=q.trim().toLowerCase(),c=C(),out=[];const has=n=>!ql||n.toLowerCase().includes(ql);
  const fromList=x=>({name:x.n,ref:x.id,rate:x.r,kind:x.k==='eq'?'eq':'debt',comp:compOf(x.id),term:termOf(x),sub:x.r+'% a year'+(x.about?' (about)':'')});
- if(t==='stock'){if(!ql)return [];(s.c==='IN'?NIFTY:s.c==='US'?USST:[]).forEach(([sy,n])=>{if(has(sy)||has(n))out.push({name:n,sym:sy,kind:'eq',sub:sy});});}
+ if(t==='stock'){if(!ql)return [];const seen=new Set();(s.c==='IN'?NIFTY:s.c==='US'?USST:[]).forEach(([sy,n])=>{if(has(sy)||has(n)){out.push({name:n,sym:sy,kind:'eq',sub:sy});seen.add(sy);}});
+  if(s.c==='IN'&&PX&&PX.p){const U=q.trim().toUpperCase();if(U.length>=2)Object.keys(PX.p).filter(k=>!seen.has(k)&&k.startsWith(U)).slice(0,6).forEach(k=>out.push({name:k,sym:k,kind:'eq',sub:'NSE'}));}}
  else if(t==='mf'){if(!ql)return [];c.list.filter(x=>x.k==='eq').forEach(x=>{if(has(x.n))out.push(fromList(x));});if(has(c.em.n))out.push({name:c.em.n,kind:'debt',rate:c.em.r,sub:'Emergency fund option'});}
  else if(t==='sip'){c.list.forEach(x=>{if(has(x.n))out.push(fromList(x));});}
  else if(t==='bond'){c.list.filter(x=>x.t==='corp'||/bond|sukuk|treasur|gilt|note|bill/i.test(x.n)).forEach(x=>{if(has(x.n))out.push(fromList(x));});}
  else if(t==='sav'){c.list.filter(x=>x.t==='gov'||x.t==='bank').forEach(x=>{if(has(x.n))out.push(fromList(x));});}
- return out.slice(0,8);
+ return out.slice(0,10);
 }
 function drawSg(){
  const el=G('pf-sg'),qi=G('pf-q');if(!el||!qi)return;const q=qi.value.trim();
@@ -1075,15 +1092,16 @@ function pfForm(){
  const ph={stock:'Search a stock, for example Infosys',mf:'Search a fund, for example Nifty 50 index',bond:'Search a bond or type its name',sav:'Search PPF, NSC, post office or FD',sip:'Search the fund or scheme you pay into',other:'For example gold, property or crypto'}[t];
  let h=`<span class="lbl">What is it?</span><div class="chips" id="pf-types">${PT.map(([k,l])=>`<button class="chip" data-pt="${k}" aria-pressed="${t===k}">${l}</button>`).join('')}</div>`;
  h+=`<label class="mt" style="display:block"><span class="lbl">Name</span><input class="pfin" id="pf-q" type="text" maxlength="80" autocomplete="off" value="${esc(e.name)}" placeholder="${esc(ph)}"></label><div id="pf-sg"></div><div class="two mt">`;
- if(t==='stock'||t==='mf')h+=fl('pf-qty','Units or shares',e.qty,'')+fl('pf-buy','Buy price per unit ('+sy.trim()+')',e.buy,'')+fl('pf-price',"Today's price (optional)",e.price,'')+fl('pf-date','Buy date',e.date,'','date');
+ if(t==='stock')h+=fl('pf-qty','Number of shares',e.qty,'')+fl('pf-date','Buy date',e.date,'','date')+fl('pf-buy','Your buy price (optional)',e.buy,'')+fl('pf-price',"Today's price (only if NSE price is missing)",e.price,'');
+ else if(t==='mf')h+=fl('pf-qty','Units',e.qty,'')+fl('pf-buy','Buy price per unit ('+sy.trim()+')',e.buy,'')+fl('pf-price',"Today's price (optional)",e.price,'')+fl('pf-date','Buy date',e.date,'','date');
  else if(t==='bond'||t==='sav')h+=fl('pf-amt','Amount put in ('+sy.trim()+')',e.amt,'')+fl('pf-date','Start date',e.date,'','date')+fl('pf-rate','Interest % a year',e.rate,'')+`<label style="display:block"><span class="lbl">Interest is</span><select class="sel" id="pf-comp">${Object.entries({a:'Yearly',q:'Quarterly',s:'Simple',p:'Paid out'}).map(([k,l])=>`<option value="${k}"${e.comp===k?' selected':''}>${l}</option>`).join('')}</select></label>`+fl('pf-term','Term in years (optional)',e.term,'');
  else if(t==='sip')h+=fl('pf-amt','Monthly amount ('+sy.trim()+')',e.amt,'')+fl('pf-date','First instalment',e.date,'','date')+fl('pf-rate','Expected return % a year',e.rate,'')+fl('pf-end','Last instalment (optional)',e.end,'','date')+fl('pf-cv','Value today (optional)',e.cv,'');
  else h+=fl('pf-amt','Amount put in ('+sy.trim()+')',e.amt,'')+fl('pf-date','Date (optional)',e.date,'','date')+fl('pf-cv','Value today (optional)',e.cv,'');
- h+=`</div>`;
+ h+=`</div>`+(t==='stock'?'<p class="note" id="pf-bp"></p>':'');
  if(t==='mf'||t==='sip'||t==='other')h+=`<span class="lbl mt">Is this mostly</span><div class="seg" id="pf-kind" role="group" aria-label="Kind of money"><button data-kd="eq" aria-pressed="${e.kind==='eq'}">Share market</button><button data-kd="debt" aria-pressed="${e.kind==='debt'}">Safe side</button><button data-kd="mix" aria-pressed="${e.kind==='mix'}">Mixed</button></div>`;
- h+=`<p class="note">${t==='sip'?'SIP value is an estimate at the return you enter. It is not a live price. Type your real value in "Value today" to replace it. ':t==='bond'||t==='sav'?'Value grows by the rate you enter. Check your passbook or statement for the exact figure. ':t==='mf'||t==='stock'?'Price and value use what you type. Add today\'s price to keep the value current. ':''}Amounts are in ${esc(C().cur)}.</p><div class="pferr" id="pf-err" role="alert"></div><button class="golink" id="pf-save" style="border:0;width:100%;cursor:pointer;font-size:16px">Save</button>`;
+ h+=`<p class="note">${t==='sip'?'SIP value is an estimate at the return you enter. It is not a live price. Type your real value in "Value today" to replace it. ':t==='bond'||t==='sav'?'Value grows by the rate you enter. Check your passbook or statement for the exact figure. ':t==='stock'?'Pick the share and the buy date. FundSpot finds the NSE price for that day and keeps today\'s value up to date from the latest NSE close. ':t==='mf'?'Value uses the price you type, or the live fund price when it loads. ':''}Amounts are in ${esc(C().cur)}.</p><div class="pferr" id="pf-err" role="alert"></div><button class="golink" id="pf-save" style="border:0;width:100%;cursor:pointer;font-size:16px">Save</button>`;
  if(!e.isNew)h+=`<button class="chip pfdanger mt" id="pf-del" style="width:100%">Delete this holding</button>`;
- G('pfbody').innerHTML=h;drawSg();
+ G('pfbody').innerHTML=h;drawSg();if(t==='stock')updBP();
 }
 function readForm(){
  const g=id=>{const x=G(id);return x?x.value:undefined;};
@@ -1091,16 +1109,30 @@ function readForm(){
  ['qty','buy','price','amt','rate','term','cv','date','end'].forEach(k=>{const v=g('pf-'+k);if(v!==undefined)ed[k]=v;});
  const c=g('pf-comp');if(c!==undefined)ed.comp=c;
 }
+async function updBP(){
+ const el=G('pf-bp');if(!el||!ed||ed.type!=='stock')return;readForm();
+ const sy=ed.sym,d=pdt(ed.date);
+ if(!sy){el.textContent=s.c==='IN'?'Pick the share from the list so FundSpot can find its NSE price. Or type your buy price.':'Type your buy price.';return;}
+ el.textContent='Looking up the NSE price...';
+ await Promise.all([loadHist(sy),loadPx()]);
+ const el2=G('pf-bp');if(!el2||!ed||ed.sym!==sy)return;
+ const L=livePx(sy),b=d&&histPx(sy,d),F=v=>fmc(v,C().cur,C().loc);
+ el2.textContent=(b&&d?`NSE close on ${fdt(d)}: ${F(b)}. This is used as your buy price unless you type your own. `:(HIST[sy]===null?'No price history for this share, so type your buy price. ':'No NSE price found for that date. Type your buy price. '))+(L?`Latest NSE close: ${F(L[0])}.`:'');
+}
 function openPF(id,type){
  const it=id&&PF().items.find(x=>x.id===id);
  ed=it?Object.assign({},it):blank();ed.isNew=!it;if(!it&&type){ed.type=type;ed.kind={stock:'eq',mf:'eq',bond:'debt',sav:'debt',sip:'eq',other:'mix'}[type];}
- ols=[];olq='';G('pfshn').textContent=it?'Edit holding':'Add holding';pfForm();G('pfsheet').hidden=false;G('pfbody').scrollTop=0;G('pfback').focus();
+ ols=[];olq='';G('pfshn').textContent=it?'Edit holding':'Add holding';pfForm();G('pfsheet').hidden=false;G('pfbody').scrollTop=0;G('pfback').focus();loadPx().then(()=>{if(!G('pfsheet').hidden)drawSg();});
 }
 function closePF(){G('pfsheet').hidden=true;}
-function pfSave(){
- readForm();const e=ed,err=m=>{G('pf-err').textContent=m;};
+async function pfSave(){
+ readForm();const e=ed,err=m=>{const x=G('pf-err');if(x)x.textContent=m;};
  if(!String(e.name).trim())return err('Add a name first.');
- if((e.type==='stock'||e.type==='mf')&&(!num(e.qty)||!num(e.buy)))return err('Add the number of units and the buy price.');
+ if(e.type==='stock'&&!e.sym&&s.c==='IN'){await loadPx();const U=String(e.name).trim().toUpperCase();if(PX&&PX.p&&PX.p[U])e.sym=U;}
+ if((e.type==='stock'||e.type==='mf')&&!num(e.qty))return err(e.type==='stock'?'Add the number of shares.':'Add the number of units.');
+ if(e.type==='mf'&&!num(e.buy))return err('Add the buy price per unit.');
+ if(e.type==='stock'&&!num(e.buy)){if(e.sym){await loadHist(e.sym);const d0=pdt(e.date),b0=d0&&histPx(e.sym,d0);if(b0)e.buy=b0;}
+  if(!num(e.buy))return err('FundSpot could not find the NSE price for that date. Type your buy price.');}
  if(e.type!=='stock'&&e.type!=='mf'&&!num(e.amt))return err('Add the amount.');
  const o=norm(Object.assign({},e));if(!o)return err('Some details are missing.');
  const old=PF().items.find(x=>x.id===o.id);
@@ -1126,25 +1158,46 @@ function pfSummary(rows,eqPct){
  const ab=s.age<25?'18-24':s.age<35?'25-34':s.age<45?'35-44':s.age<55?'45-54':s.age<65?'55-64':'65+';
  return{country:s.c,age_band:ab,risk_style:s.risk,share_market_band:band(by.eq||0),safe_side_band:band(by.debt||0),holdings_by_type:cnt};
 }
+let prng='1M';
+function pfSeries(items,rng){const at=day0(),n={'1M':30,'3M':30,'1Y':52}[rng]||30,step={'1M':1,'3M':3,'1Y':7}[rng]||1,pts=[];
+ for(let i=n;i>=0;i--){const d=new Date(at.getFullYear(),at.getMonth(),at.getDate()-i*step);let v=0,inv=0;items.forEach(it=>{const a=pfVal(it,d);v+=a.v;inv+=a.inv;});pts.push({d,v,inv});}return pts;}
+function chartSvg(pts){const W=340,H=140,L=4,R=4,T=12,B=12,vs=pts.map(p=>p.v),is=pts.map(p=>p.inv);let mn=Math.min(...vs),mx=Math.max(...vs);const pd=(mx-mn)*0.15||Math.max(1,mx*0.02);mn-=pd;mx+=pd;const rg=mx-mn||1;
+ const x=i=>L+(W-L-R)*i/(pts.length-1),y=v=>H-B-(H-T-B)*(v-mn)/rg,path=a=>a.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ');
+ const showInv=is.every(v=>v>=mn&&v<=mx);
+ return{svg:`<svg viewBox="0 0 ${W} ${H}" width="100%" height="140" role="img" aria-label="Portfolio value over time">${showInv?`<path d="${path(is)}" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="4 4"/>`:''}<path d="${path(vs)}" fill="none" stroke="var(--debt)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg>`,showInv};}
+let warming=false;
+async function warm(){
+ if(warming)return;warming=true;let ch=false;
+ try{const had=!!PX;await loadPx();if(!had&&PX)ch=true;
+  const syms=[...new Set(PF().items.filter(x=>x.type==='stock'&&x.sym).map(x=>x.sym))];
+  for(const sy of syms){if(HIST[sy]===undefined){await loadHist(sy);ch=true;}}
+ }finally{warming=false;}
+ const a=document.activeElement;
+ if(ch&&s.tab==='port'&&G('pfsheet').hidden&&!(a&&a.tagName==='TEXTAREA'))renderPort();
+}
 function renderPort(){
  const c=C(),at=day0(),yd=new Date(at.getFullYear(),at.getMonth(),at.getDate()-1);
  const pf=PF(),mine=pf.items.filter(it=>it.cur===c.cur),other=pf.items.length-mine.length;
  const F=v=>fmc(v,c.cur,c.loc),SG=v=>sgn(v,c.cur,c.loc),N4=v=>new Intl.NumberFormat(c.loc,{maximumFractionDigits:4}).format(v);
- const rows=mine.map(it=>{const a=pfVal(it,at),b=pfVal(it,yd);return{it,inv:a.inv,v:a.v,est:a.est,dg:a.est?(a.v-b.v)-(a.inv-b.inv):0};});
+ const rows=mine.map(it=>{const a=pfVal(it,at),b=pfVal(it,yd);let dg=a.est?(a.v-b.v)-(a.inv-b.inv):0;const L=it.type==='stock'?livePx(it.sym):null;if(L)dg=it.qty*(L[0]-L[1]);return{it,inv:a.inv,v:a.v,est:a.est,dg};});
  const T=rows.reduce((a,r)=>({inv:a.inv+r.inv,v:a.v+r.v,dg:a.dg+r.dg}),{inv:0,v:0,dg:0});
  let h=`<h1 class="ttl">My portfolio</h1><p class="sub">Add what you own. FundSpot shows what it is worth today. Saved on this phone only.</p>`;
  if(!rows.length){
   h+=`<div class="card"><h2>Start with one holding</h2><p class="note" style="margin-top:0">Pick the kind you own. Search fills in the name and the current rate for you.</p><div class="pfqa">${PT.map(([k,l])=>`<button class="chip" data-addt="${k}">${l}</button>`).join('')}</div></div>`;
  }else{
   const gain=T.v-T.inv,pct=T.inv>0?(gain/T.inv*100):0;
-  h+=`<div class="card hero"><span class="lbl">Worth today (estimate)</span><div class="big num">${F(T.v)}</div><p>You put in <b class="num">${F(T.inv)}</b>. ${gain>=0?'Gain':'Loss'} <b class="num">${SG(gain)}</b> (${pct.toFixed(1)}%).</p>${Math.abs(T.dg)>=1?`<p style="margin-top:6px">Today: <b class="num">${SG(T.dg)}</b> from interest and growth on your schemes and SIPs.</p>`:''}</div>`;
+  const hasSt=rows.some(r=>r.it.type==='stock'&&r.it.sym);
+  const pxn=PX?`Share prices: NSE close of ${fdt(pdt(PX.asof))}, updated every evening.`:hasSt?(PXERR?'Live NSE prices load in the phone app. Showing the prices you typed.':'Loading NSE prices...'):'';
+  h+=`<div class="card hero"><span class="lbl">Worth today (estimate)</span><div class="big num">${F(T.v)}</div><p>You put in <b class="num">${F(T.inv)}</b>. ${gain>=0?'Gain':'Loss'} <b class="num">${SG(gain)}</b> (${pct.toFixed(1)}%).</p>${Math.abs(T.dg)>=1?`<p style="margin-top:6px">Last day: <b class="num">${SG(T.dg)}</b>${PX?` (shares at the ${esc(fdt(pdt(PX.asof)))} close, schemes and SIPs to today)`:''}</p>`:''}${pxn?`<p class="meta" style="color:#c9d3ff;margin-top:6px">${esc(pxn)}</p>`:''}</div>`;
   h+=`<button class="pfadd" id="pf-add">+ Add a holding</button>`;
+  {const pts=pfSeries(mine,prng),mxv=Math.max(...pts.map(q=>Math.max(q.v,q.inv))),cs=pts.length>1?chartSvg(pts):null;
+   if(pts.length>1&&mxv>0)h+=`<div class="card"><h2>Value over time</h2><div class="chips" id="pf-rng">${[['1M','1 month'],['3M','3 months'],['1Y','1 year']].map(([k,l])=>`<button class="chip" data-rng="${k}" aria-pressed="${prng===k}">${l}</button>`).join('')}</div>${cs.svg}<div class="pfsum"><span class="num">${esc(fdt(pts[0].d))}: ${F(pts[0].v)}</span><span class="num">${esc(fdt(pts[pts.length-1].d))}: ${F(pts[pts.length-1].v)}</span></div><p class="note">Solid line: what your holdings were worth each day.${cs.showInv?' Dashed line: what you put in.':''} Shares outside the Nifty 50 show at your buy price here.</p></div>`;}
   const by={eq:0,debt:0,mix:0};rows.forEach(r=>{by[r.it.kind]+=r.v;});
   const pc=k=>T.v>0?Math.round(by[k]/T.v*100):0,pp=calc();
   const msgs=[];
   if(T.v>0){const d=pc('eq')-pp.eqP;msgs.push(`Share market is ${pc('eq')}% of your money. The Plan tab suggests about ${pp.eqP}% for your age and risk setting.`+(d>=15?' You hold more than that, so a market fall would hurt more.':d<=-15?' You hold less than that, so your money may grow more slowly.':''));}
   const top=rows.slice().sort((a,b)=>b.v-a.v)[0];if(rows.length>=3&&top&&T.v>0&&top.v/T.v>0.4)msgs.push(`${top.it.name} is ${Math.round(top.v/T.v*100)}% of your portfolio. Spreading out lowers the damage if one holding falls.`);
-  const np=rows.filter(r=>(r.it.type==='stock'||r.it.type==='mf')&&!(r.it.price>0)).length;if(np)msgs.push(`${np} ${np===1?'holding has':'holdings have'} no price yet, so ${np===1?'it is':'they are'} shown at the buy price. Open ${np===1?'it':'each'} and add today's price.`);
+  const np=rows.filter(r=>(r.it.type==='stock'||r.it.type==='mf')&&!(r.it.price>0)&&!(r.it.type==='stock'&&livePx(r.it.sym))).length;if(np)msgs.push(`${np} ${np===1?'holding has':'holdings have'} no price yet, so ${np===1?'it is':'they are'} shown at the buy price. Open ${np===1?'it':'each'} and add today's price.`);
   rows.forEach(r=>{const it=r.it;if(it.type!=='sav'||!it.ref)return;const x=c.list.find(v=>v.id===it.ref);if(x&&Math.abs(x.r-it.rate)>=0.05)msgs.push(`${it.name}: new deposits now earn ${x.r}%. Yours is entered as ${it.rate}%.`);});
   h+=`<div class="card"><h2>Your mix</h2><div class="mixbar">${['eq','debt','mix'].filter(k=>by[k]>0).map(k=>`<span style="width:${by[k]/T.v*100}%;background:${k==='eq'?'var(--eq)':k==='debt'?'var(--debt)':'var(--spend2)'}">${pc(k)>=15?KN[k][0]+' '+pc(k)+'%':''}</span>`).join('')}</div>${msgs.map(m=>`<p class="note">${esc(m)}</p>`).join('')}</div>`;
   const up=[];
@@ -1154,13 +1207,13 @@ function renderPort(){
   up.sort((a,b)=>a.d-b.d);
   if(up.length)h+=`<div class="card"><h2>Coming up</h2>${up.slice(0,6).map(u=>{const dl=dd(at,u.d);return`<div class="pfup"><span><b>${esc(u.t)}</b> · ${esc(u.n)}</span><span class="num">${esc(fdt(u.d))}</span><span class="meta">${dl===0?'Today':dl>0?'In '+dl+' days':Math.abs(dl)+' days ago'}</span></div>`;}).join('')}</div>`;
   const det=r=>{const it=r.it,st=pdt(it.date);
-   if(it.type==='stock'||it.type==='mf')return`${N4(it.qty)} units at ${F(it.buy)}`+(it.price>0?` · price ${F(it.price)}${it.pdate&&pdt(it.pdate)?' on '+fdt(pdt(it.pdate)):''}`:'');
+   if(it.type==='stock'||it.type==='mf'){const L=it.type==='stock'?livePx(it.sym):null;return`${N4(it.qty)} ${it.type==='stock'?'shares':'units'}${it.type==='stock'&&st?' bought '+fdt(st):''} at ${F(it.buy)}`+(L?` · NSE close ${F(L[0])}`:it.price>0?` · price ${F(it.price)}${it.pdate&&pdt(it.pdate)?' on '+fdt(pdt(it.pdate)):''}`:'');}
    if(it.type==='sip')return`${F(it.amt)} a month since ${st?fdt(st):'start'}`+(it.cv>0?' · value as you entered':it.rate?` · estimate at ${it.rate}% a year`:'');
    if(it.type==='bond'||it.type==='sav'){const m=st&&it.term>0?addM(st,Math.round(it.term*12)):null;return`${F(it.amt)} at ${it.rate}% a year, ${COMPN[it.comp]}`+(m?` · ${m<at?'matured':'matures'} ${fdt(m)}`:'');}
    return`${F(it.amt)} put in`+(it.cv>0?' · value as you entered':'');};
   PT.forEach(([k])=>{const rs=rows.filter(r=>r.it.type===k);if(!rs.length)return;const sum=rs.reduce((a,r)=>a+r.v,0);
    h+=`<div class="card grp"><h2>${PTN[k]} · ${F(sum)}</h2>${rs.map(r=>{const it=r.it,g=r.v-r.inv,p=r.inv>0?g/r.inv*100:0,kn=KN[it.kind];
-    return`<button class="inst pfrow" data-pid="${esc(it.id)}"><div><h3>${esc(it.name)}${it.sym?` <span class="meta">${esc(it.sym)}</span>`:''}</h3><span class="tag ${kn[1]}">${kn[0]}</span>${r.est?'<span class="tag t-corp">Estimate</span>':''}${(k==='stock'||k==='mf')&&!(it.price>0)?'<span class="tag t-bank">Add today\'s price</span>':''}<div class="meta">${esc(det(r))}</div></div><div class="r"><div class="amt num">${F(r.v)}</div><div class="meta num ${g<0?'pfneg':''}">${SG(g)} (${p.toFixed(1)}%)</div></div></button>`;}).join('')}</div>`;});
+    return`<button class="inst pfrow" data-pid="${esc(it.id)}"><div><h3>${esc(it.name)}${it.sym?` <span class="meta">${esc(it.sym)}</span>`:''}</h3><span class="tag ${kn[1]}">${kn[0]}</span>${r.est?'<span class="tag t-corp">Estimate</span>':''}${(k==='stock'||k==='mf')&&!(it.price>0)&&!(k==='stock'&&livePx(it.sym))?'<span class="tag t-bank">Add today\'s price</span>':''}<div class="meta">${esc(det(r))}</div></div><div class="r"><div class="amt num">${F(r.v)}</div><div class="meta num ${g<0?'pfneg':''}">${SG(g)} (${p.toFixed(1)}%)</div></div></button>`;}).join('')}</div>`;});
   if(other>0)h+=`<p class="note">${other} ${other===1?'holding is':'holdings are'} saved in another currency. Switch country at the top to see ${other===1?'it':'them'}.</p>`;
   const sm=pfSummary(rows);
   h+=`<div class="card"><h2>Your data</h2><p class="note" style="margin-top:0">Everything here is stored only in this app on your phone. Nothing is sent to FundSpot or anyone else. FundSpot never asks for your PAN, bank login, password or OTP.</p>
@@ -1170,12 +1223,13 @@ function renderPort(){
  }
  h+=`<p class="note">Values are estimates from the details you enter and from today's date. They are not statements from your bank, broker or post office. Not financial advice.</p>`;
  G('vport').innerHTML=h;
- refreshNav();
+ refreshNav();warm();
 }
 G('vport').addEventListener('click',e=>{
  const t=e.target;let b;
  if((b=t.closest('[data-pid]'))){openPF(b.dataset.pid);return;}
  if((b=t.closest('[data-addt]'))){openPF(null,b.dataset.addt);return;}
+ if((b=t.closest('[data-rng]'))){prng=b.dataset.rng;renderPort();return;}
  if(t.closest('#pf-add')){openPF(null);return;}
  if(t.closest('#pf-copy')){const txt=JSON.stringify({v:1,items:PF().items}),ta=G('pf-bk'),m=G('pf-bkm');ta.value=txt;ta.select();
   let ok=false;try{ok=!!(navigator.clipboard&&navigator.clipboard.writeText);if(ok)navigator.clipboard.writeText(txt).then(()=>{m.textContent='Copied. Keep it somewhere safe.';},()=>{m.textContent='Could not copy. The text is selected, so copy it by hand.';});}catch(x){ok=false;}
@@ -1192,6 +1246,7 @@ G('pfbody').addEventListener('click',e=>{
  if(t.closest('#pf-save')){pfSave();return;}
  if((b=t.closest('#pf-del'))){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Tap again to delete';return;}PF().items=PF().items.filter(x=>x.id!==ed.id);save();closePF();renderPort();return;}
 });
+G('pfbody').addEventListener('change',e=>{if(e.target.id==='pf-date')updBP();});
 G('pfbody').addEventListener('input',e=>{
  if(e.target.id!=='pf-q')return;ed.name=e.target.value;ed.ref='';ed.code='';drawSg();
  clearTimeout(olt);const q=e.target.value.trim();olt=setTimeout(()=>mfSearch(q),400);
