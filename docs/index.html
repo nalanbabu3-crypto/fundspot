@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FundSpot</title>
-<meta name="claude:search" content="FundSpot is a mobile-style investment planner for India, the US and the UAE. Enter income and expenses, pick a saving rule like 80:20 or 70:20:10, and see the equity and debt mix, which funds, bonds and schemes to use, and what they could grow to. A Schemes tab lists government loans, subsidies, EV incentives, pensions, visas and tourist refunds, filterable by central or state and by citizen, resident or tourist. A Portfolio tab lets you add stocks, funds, bonds, post office schemes and SIPs, then shows their estimated value today and reminders for maturity and SIP dates. Everything is saved on the phone.">
+<meta name="claude:search" content="FundSpot is a mobile money planner for India, the Gulf and eight higher-paying countries. Plan monthly investing with a saving rule, track a portfolio, and run a 60-second Money Check that matches you to government grants, subsidies, cheap loans and pensions with an estimated amount.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 112' aria-hidden='true'%3E%3Cpath d='M50 4C25.7 4 6 23.4 6 47.5c0 9 2.6 16 8 24.5C24 87 40 99 50 108c10-9 26-21 36-36 5.4-8.5 8-15.5 8-24.5C94 23.4 74.3 4 50 4z' fill='%2327399a'/%3E%3Ccircle cx='50' cy='47' r='32' fill='%23fff'/%3E%3Ctext x='50' y='64' text-anchor='middle' font-family='Inter,Arial,sans-serif' font-weight='800' font-size='48' fill='%2327399a'%3E%E2%82%B9%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -222,11 +222,13 @@ tfoot td{font-weight:800}
 .sbody h2{font-size:17px;margin:0 0 6px}
 .sbody ul,.sbody ol{margin:0;padding-left:20px}
 .sbody li{margin:5px 0}
+.mqcard{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;cursor:pointer;font:inherit}.mqh{font:800 21px/1.2 "Inter Tight",sans-serif;color:#fff}.mqp{color:#dfe5ff;font-size:14px;line-height:1.4}.mqbtn{align-self:flex-start;margin-top:4px;background:#fff;color:var(--brand);font-weight:700;border-radius:12px;padding:10px 14px;font-size:15px}.chips.mq{margin-bottom:14px}
 .golink{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:14px;background:var(--debt);color:var(--on);font-weight:700;text-decoration:none;margin-top:4px}
 </style>
 <section class="view" id="vschemes" hidden>
  <h1 class="ttl">Government schemes</h1>
  <p class="sub" id="ssubt"></p>
+ <button class="card hero mqcard" id="mqopen" aria-haspopup="dialog"><span class="lbl">Money Check · 60 seconds</span><b class="mqh">How much government money could you claim?</b><span class="mqp">Answer a few taps. We match you to grants, subsidies, cheap loans and pensions, with an estimated amount.</span><span class="mqbtn">Start the check →</span></button>
   <div id="sbox">
   <label class="srch"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="sq" type="search" placeholder="Search: loan, EV, pension, women, visa" aria-label="Search schemes"></label>
   <div class="hs" id="scat"></div>
@@ -268,6 +270,7 @@ textarea.pfin{height:auto;min-height:80px;padding:8px 12px;resize:vertical}
 </main>
 <div class="sheet" id="pfsheet" hidden role="dialog" aria-modal="true" aria-labelledby="pfshn"><div class="shead"><button class="back" id="pfback" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><b id="pfshn">Add holding</b></div><div class="sbody" id="pfbody"></div></div>
 <div class="sheet" id="cpick" hidden role="dialog" aria-modal="true" aria-labelledby="cpn"><div class="shead"><button class="back" id="cback" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><b id="cpn">Choose country</b></div><div class="sbody"><label class="srch" style="margin-bottom:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="cq" type="search" placeholder="Search country or currency" aria-label="Search country"></label><div class="chips" id="cgrp"></div><div id="clist"></div></div></div>
+<div class="sheet" id="msheet" hidden role="dialog" aria-modal="true" aria-labelledby="mqn"><div class="shead"><button class="back" id="mqback" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><b id="mqn">Money Check</b></div><div class="sbody"><div id="mqform"></div><div id="mqres" hidden></div></div></div>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shn"><div class="shead"><button class="back" id="sback" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><b id="shn"></b></div><div class="sbody" id="sbody"></div></div>
 <nav class="tabs" role="tablist" aria-label="Sections">
  <button class="tab" role="tab" data-t="plan" aria-selected="true"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l7 5"/></svg></i>Plan</button>
@@ -1293,9 +1296,118 @@ G('sfit').addEventListener('change',e=>{s.sfit=e.target.checked;save();renderSch
 G('sq').addEventListener('input',()=>renderSchemes());
 G('slist').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)openScheme(b.dataset.id);});
 G('sback').addEventListener('click',()=>{G('sheet').hidden=true;});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){G('sheet').hidden=true;G('pfsheet').hidden=true;G('cpick').hidden=true;}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){G('sheet').hidden=true;G('pfsheet').hidden=true;G('cpick').hidden=true;G('msheet').hidden=true;}});
 syncInputs();if(s.rule==='custom')renderSliders();show();
+// ---------- Money Check: find schemes you may qualify for, with an estimated value ----------
+const MQ_ROLES=[['job','Salaried job'],['biz','Run or plan a business'],['start','Startup founder'],['farm','Farming, dairy, poultry or fish'],['art','Street vendor or artisan'],['unorg','Daily wage or informal work'],['girl','Parent of a girl under 10'],['retd','Retired']];
+const MQ_BUY=[['ev2','Electric scooter or bike'],['ev4','Electric car'],['ev3','E-rickshaw or e-cart'],['scrap','Scrapping an old vehicle']];
+// Estimated "up to" values, taken from each scheme's own rules in this app.
+// g = grant or subsidy (money you keep), l = loan you can unlock, c = pension or cover (text)
+const MQSZ={s:500000,m:2500000,b:10000000};
+// Estimated "up to" values from each scheme's own rules in this app, scaled to the project size you pick.
+// g = grant or subsidy (money you keep), l = loan you can unlock, c = pension or cover (text)
+const PZ=q=>MQSZ[q.size]||500000;
+const pmRate=q=>(q.cat!=='gen'||s.g==='f')?(q.area==='rural'?.35:.25):(q.area==='rural'?.25:.15);
+const MQV={
+ IN:{pmegp:{g:q=>pmRate(q)*Math.min(PZ(q),5000000),grp:'biz'},
+  cmegp:{g:q=>pmRate(q)*Math.min(PZ(q),5000000),grp:'biz'},
+  needs:{g:q=>Math.min((q.cat==='scst'?.35:.25)*PZ(q),7500000),grp:'biz'},uyegp:{g:q=>.25*Math.min(PZ(q),1500000),grp:'biz'},
+  aabcs:{g:q=>Math.min(.35*PZ(q),15000000),grp:'biz'},bihar:{g:q=>Math.min(PZ(q),1000000)/2,l:q=>Math.min(PZ(q),1000000)/2,grp:'biz'},
+  udyogini:{g:q=>.5*Math.min(PZ(q),300000),l:q=>Math.min(PZ(q),300000),grp:'biz'},
+  tanseed:{g:2500000,grp:'start'},sisfs:{g:2000000,grp:'start'},
+  nlmpoultry:{g:q=>Math.min(.5*PZ(q),2500000),grp:'farm'},
+  vishwa:{g:15000,l:300000,grp:'art'},svanidhi:{l:50000,grp:'art'},
+  mudra:{l:q=>Math.min(.9*PZ(q),2000000),grp:'loan'},standup:{l:q=>Math.max(1000000,Math.min(.75*PZ(q),10000000)),grp:'loan'},scstw:{l:q=>Math.min(.9*PZ(q),20000000),grp:'loan'},upyuva:{l:q=>Math.min(PZ(q),500000),grp:'loan'},
+  edrive2:{g:5000,grp:'ev2'},dlev:{g:30000,grp:'ev2s'},dlscrap:{g:10000,grp:'scrap'},
+  apy:{c:'Pension up to ₹5,000 a month from 60'},pmsym:{c:'₹3,000 a month pension from 60'},pmkmy:{c:'₹3,000 a month pension from 60'},vayvandana:{c:'Free hospital care up to ₹5 lakh a year'}},
+ UK:{lisa:{g:1000,grp:'save'}},AU:{cocontrib:{g:500,grp:'save'}},CA:{caevap:{g:5000,grp:'ev4'}},NZ:{kiwisaver:{g:260.72,grp:'save'}}
+};
+const mqN=(v,q)=>typeof v==='function'?v(q):(v||0);
+function mqDef(){return{area:'urban',cat:'gen',size:'s',roles:[],buy:[],st:'',who:'cit'};}
+function mqMatch(q){
+ const age=+s.age,fem=s.g==='f',R=r=>q.roles.includes(r),B=b=>q.buy.includes(b);
+ return SCH.filter(x=>{
+  if(x.co!==s.c)return false;
+  if(x.st&&/^ended/i.test(x.st))return false;
+  if(age<x.a[0]||age>x.a[1])return false;
+  if(x.w===2&&!fem)return false;
+  if(x.who&&!x.who.includes(q.who))return false;
+  if(x.lv!=='C'&&x.lv!==q.st)return false;
+  const id=x.id;
+  if(id==='aabcs'&&q.cat!=='scst')return false;
+  if((id==='standup'||id==='scstw')&&!(fem||q.cat==='scst'))return false;
+  if(id==='ssy')return R('girl');
+  if(id==='pmsym'||id==='ignoaps')return R('unorg');
+  if(id==='pmkmy')return R('farm');
+  switch(x.c){
+   case 'biz':return x.sub==='artisan'?R('art'):(R('biz')||(id==='mudra'&&(R('art')||R('farm'))));
+   case 'start':return R('start');
+   case 'women':return fem&&(R('biz')||R('unorg')||R('farm')||x.sub==='save');
+   case 'farm':return R('farm');
+   case 'veh':if(x.fuel==='ice')return false;
+    if(id==='dlscrap')return B('scrap');
+    return (x.sub==='2w'||x.sub2==='2w')&&B('ev2')||(x.sub==='4w'||x.sub2==='4w')&&B('ev4')||x.sub==='3w'&&B('ev3');
+   case 'elder':return true;
+   case 'save':return true;
+   case 'visa':case 'visit':return q.who==='tour';
+   default:return false;}
+ });
 }
+function mqValue(list,q){
+ const V=MQV[s.c]||{},best={},bestL={};let grant=0,loan=0;const cover=[];
+ list.forEach(x=>{const v=V[x.id];if(!v)return;const g=mqN(v.g,q),l=mqN(v.l,q),grp=v.grp||x.id;
+  if(g>(best[grp]||0))best[grp]=g;if(l>(bestL[grp==='biz'?'loan':grp]||0))bestL[grp==='biz'?'loan':grp]=l;if(v.c)cover.push(v.c);});
+ // One project can usually use only one capital subsidy and one main loan, so take the largest in each group, then add the groups.
+ if(best.ev2s){best.ev2=(best.ev2||0)+best.ev2s;delete best.ev2s;}
+ Object.values(best).forEach(v=>grant+=v);Object.values(bestL).forEach(v=>loan+=v);
+ return{grant,loan,cover,val:id=>{const v=V[id];if(!v)return{a:0};const g=mqN(v.g,q);return g?{a:g,k:'subsidy'}:{a:mqN(v.l,q),k:'loan'};}};
+}
+function mqStates(){return[...new Set(SCH.filter(x=>x.co===s.c&&x.lv!=='C').map(x=>x.lv))].sort();}
+function mqRender(){
+ const q=s.mq=Object.assign(mqDef(),s.mq||{});const IN=s.c==='IN';
+ const chips=(arr,key,multi,cur)=>arr.map(([v,l])=>`<button class="chip" data-mk="${key}" data-mv="${v}" aria-pressed="${multi?cur.includes(v):cur===v}">${l}</button>`).join('');
+ const sts=mqStates();
+ G('mqform').innerHTML=`
+  <p class="sub" style="margin-top:2px">Age <b>${esc(String(s.age))}</b> · ${s.g==='f'?'Woman':'Man'} · ${esc(C().name)}. Change age or gender in the Plan tab.</p>
+  ${WHO[s.c]&&!IN?`<span class="lbl">I am a</span><div class="chips mq">${chips(WHO[s.c],'who',0,q.who)}</div>`:''}
+  ${sts.length?`<label class="lbl" for="mqst">${IN?'State':'Region'}</label><select class="sel" id="mqst" style="width:100%;margin-bottom:12px"><option value="">Other / not listed</option>${sts.map(v=>`<option${v===q.st?' selected':''}>${esc(v)}</option>`).join('')}</select>`:''}
+  ${IN?`<span class="lbl">I live in a</span><div class="chips mq">${chips([['urban','City or town'],['rural','Village']],'area',0,q.area)}</div>
+  <span class="lbl">Category (some subsidies are higher)</span><div class="chips mq">${chips([['gen','General'],['obc','OBC or minority'],['scst','SC or ST']],'cat',0,q.cat)}</div>`:''}
+  <span class="lbl">What fits you? Pick all that apply</span><div class="chips mq">${chips(MQ_ROLES,'roles',1,q.roles)}</div>
+  ${['biz','farm'].some(r=>q.roles.includes(r))?`<span class="lbl">Size of the business or farm project</span><div class="chips mq">${chips([['s','Up to ₹5 lakh'],['m','₹5 to 50 lakh'],['b','Above ₹50 lakh']],'size',0,q.size)}</div>`:''}
+  <span class="lbl">Planning to buy soon?</span><div class="chips mq">${chips(MQ_BUY,'buy',1,q.buy)}</div>
+  <button class="golink mqgo" id="mqgo" style="width:100%;border:0;cursor:pointer;font-size:16px">Show my money</button>`;
+ const st=G('mqst');if(st)st.onchange=()=>{q.st=st.value;save();};
+}
+function mqResult(){
+ const q=s.mq,list=mqMatch(q),v=mqValue(list,q),sym=C().sym;
+ list.sort((a,b)=>{const A=v.val(a.id),B=v.val(b.id);return (B.k==='subsidy')-(A.k==='subsidy')||B.a-A.a;});
+ const docs=[...new Set(list.flatMap(x=>Array.isArray(x.docs)?x.docs:[]))].slice(0,10);
+ const head=v.grant||v.loan?`<div class="card hero" style="margin-top:4px"><span class="lbl">You may qualify for</span>
+   <div class="big num">${v.grant?'Up to '+short(v.grant):short(v.loan)}</div>
+   <p>${v.grant?'in grants and subsidies':'in low-cost loans'}${v.grant&&v.loan?`, plus up to <b>${short(v.loan)}</b> in low-cost loans`:''}.${v.cover.length?' Also: '+esc(v.cover.join('; '))+'.':''}</p>
+   <p style="margin-top:8px;font-size:13px">${list.length} scheme${list.length===1?'':'s'} matched. Estimates use each scheme's own limits and your project size. You can usually use one capital subsidy per project. The office decides the final amount.</p></div>`
+  :`<div class="card hero" style="margin-top:4px"><span class="lbl">You may qualify for</span><div class="big num">${list.length} scheme${list.length===1?'':'s'}</div><p>${v.cover.length?esc(v.cover.join('; '))+'. ':''}Tap one to see the rules and how to apply.</p></div>`;
+ G('mqres').innerHTML=head+(list.length?list.map(x=>{const a=v.val(x.id);return `<button class="sc" data-mqid="${x.id}"><span class="lbl">${esc(x.lv==='C'?LVL[s.c][0]:x.lv)}${a.a?` · ${a.k} up to ${short(a.a)}`:''}</span><h3>${esc(x.n)}</h3><span class="gv">${esc(x.g)}</span></button>`;}).join(''):`<p class="sub">Nothing matched. Try adding what fits you, or pick your state.</p>`)
+  +(docs.length?`<div class="card"><h2>Keep these ready</h2><p class="sub" style="margin:0">${docs.map(esc).join(' · ')}</p></div>`:'')
+  +`<div style="display:flex;gap:8px"><button class="golink" id="mqshare" style="flex:1;border:0;cursor:pointer">Share my result</button><button class="golink" id="mqedit" style="flex:1;border:0;cursor:pointer;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)">Change answers</button></div>
+  <p class="note">FundSpot shows public scheme rules. It is not a government site and does not decide eligibility.</p>`;
+ G('mqform').hidden=true;G('mqres').hidden=false;G('msheet').querySelector('.sbody').scrollTop=0;
+ G('mqshare').onclick=()=>{const t=v.grant?`I may qualify for up to ${short(v.grant)} in government grants and subsidies. Checked on FundSpot:`:`I may qualify for ${list.length} government schemes. Checked on FundSpot:`;
+  const url='https://nalanbabu3-crypto.github.io/fundspot/';
+  if(navigator.share)navigator.share({title:'FundSpot Money Check',text:t,url}).catch(()=>{});
+  else{try{navigator.clipboard.writeText(t+' '+url);G('mqshare').textContent='Copied';}catch(e){}}};
+ G('mqedit').onclick=()=>{G('mqres').hidden=true;G('mqform').hidden=false;mqRender();};
+}
+function mqOpen(){G('mqres').hidden=true;G('mqform').hidden=false;mqRender();G('msheet').hidden=false;G('mqback').focus();}
+G('mqopen').addEventListener('click',mqOpen);
+G('mqback').addEventListener('click',()=>{G('msheet').hidden=true;G('mqopen').focus();});
+G('mqform').addEventListener('click',e=>{const b=e.target.closest('[data-mk]');if(b){const k=b.dataset.mk,v=b.dataset.mv,q=s.mq;
+  if(k==='roles'||k==='buy'){const i=q[k].indexOf(v);i<0?q[k].push(v):q[k].splice(i,1);}else q[k]=v;save();mqRender();return;}
+ if(e.target.closest('#mqgo'))mqResult();});
+G('mqres').addEventListener('click',e=>{const b=e.target.closest('[data-mqid]');if(b)openScheme(b.dataset.mqid);});
+}
+
 </script>
 </body>
 </html>
